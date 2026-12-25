@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأهدل للصرافة | نظام الصرافة المطور والمتكامل</title>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0a0a0a',
+            onyx: '#141414',
+            charcoal: '#1c1c1c',
+            gold: {
+              light: '#f1c40f',
+              DEFAULT: '#D4AF37',
+              dark: '#b8860b',
+              muted: 'rgba(212, 175, 55, 0.15)'
+            }
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+            tajawal: ['Tajawal', 'Cairo', 'sans-serif']
+          },
+          boxShadow: {
+            gold: '0 0 25px rgba(212, 175, 55, 0.18)',
+            'gold-sm': '0 0 12px rgba(212, 175, 55, 0.14)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #0a0a0a;
+      color: #f8f9fa;
+      overflow-x: hidden;
+    }
+    /* Luxury Gold Gradient Text & Borders */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #f1c40f 0%, #D4AF37 50%, #b8860b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .bg-gold-gradient {
+      background: linear-gradient(135deg, #D4AF37 0%, #f1c40f 50%, #b8860b 100%);
+    }
+    .border-gold-subtle {
+      border-color: rgba(212, 175, 55, 0.25);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #141414; }
+    ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f1c40f; }
+    /* Ticker Animation */
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+    .animate-ticker {
+      display: flex;
+      width: max-content;
+      animation: ticker 28s linear infinite;
+    }
+    .animate-ticker:hover { animation-play-state: paused; }
+    /* Fade transition */
+    .section-fade { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Print Styling for Arabic RTL Reports & Receipts */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      #print-area { display: block !important; color: #000 !important; background: #fff !important; }
+      .print-card { border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-gray-100 min-h-screen antialiased selection:bg-gold selection:text-obsidian">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-5 left-5 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none no-print"></div>
+
+  <!-- Print Area (Hidden on screen, visible on print) -->
+  <div id="print-area" class="hidden p-8 text-black bg-white" dir="rtl"></div>
+
+  <!-- ===================== LOGIN SCREEN ===================== -->
+  <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-obsidian p-4 overflow-y-auto no-print">
+    <!-- Subtle radial gold glow background -->
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 30%, rgba(212,175,55,0.14) 0%, rgba(10,10,10,0) 65%);"></div>
+
+    <div class="relative w-full max-w-md bg-onyx border border-gold-subtle rounded-2xl shadow-gold p-7 sm:p-9 section-fade">
+      <!-- Luxury Emblem Logo -->
+      <div class="flex flex-col items-center text-center mb-7">
+        <div class="w-20 h-20 rounded-2xl bg-obsidian border-2 border-gold flex items-center justify-center shadow-gold-sm mb-4">
+          <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 6L56 20V44L32 58L8 44V20L32 6Z" stroke="#D4AF37" stroke-width="2.5" fill="rgba(212,175,55,0.08)"/>
+            <path d="M32 14L48 23.5V40.5L32 50L16 40.5V23.5L32 14Z" stroke="#f1c40f" stroke-width="1.5"/>
+            <text x="32" y="39" text-anchor="middle" fill="#D4AF37" font-family="Cairo" font-weight="900" font-size="22">أ</text>
+          </svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-gold-gradient tracking-wide">الأهدل للصرافة</h1>
+        <p class="text-xs sm:text-sm text-gray-400 mt-1">نظام الصرافة المطور والمتكامل - دخول آمن</p>
+      </div>
+
+      <!-- Lockout Warning -->
+      <div id="login-lockout-banner" class="hidden mb-4 p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-sm text-center font-semibold">
+        <i class="fa-solid fa-lock ml-1"></i>
+        تم قفل تسجيل الدخول مؤقتاً بسبب تكرار المحاولات الخاطئة.
+        <div class="mt-1 text-gold font-bold">يرجى الانتظار <span id="lockout-timer">30</span> ثانية</div>
+      </div>
+
+      <!-- Login Error Message -->
+      <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-red-900/40 border border-red-500/40 text-red-200 text-sm text-center"></div>
+
+      <form id="login-form" class="space-y-5" autocomplete="off">
+        <div>
+          <label for="login-username" class="block text-sm font-semibold text-gray-300 mb-1.5">اسم المستخدم</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 right-3.5 flex items-center text-gold/80"><i class="fa-solid fa-user-shield"></i></span>
+            <input id="login-username" type="text" required placeholder="أدخل اسم المستخدم"
+              class="w-full bg-charcoal border border-gray-700 focus:border-gold focus:ring-1 focus:ring-gold rounded-xl py-3 pr-10 pl-4 text-white placeholder-gray-500 outline-none transition" />
+          </div>
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-sm font-semibold text-gray-300 mb-1.5">كلمة المرور</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 right-3.5 flex items-center text-gold/80"><i class="fa-solid fa-key"></i></span>
+            <input id="login-password" type="password" required placeholder="••••••••"
+              class="w-full bg-charcoal border border-gray-700 focus:border-gold focus:ring-1 focus:ring-gold rounded-xl py-3 pr-10 pl-11 text-white placeholder-gray-500 outline-none transition" />
+            <button type="button" id="toggle-login-pwd" class="absolute inset-y-0 left-3.5 flex items-center text-gray-400 hover:text-gold transition" title="إظهار/إخفاء كلمة المرور">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button id="login-submit-btn" type="submit"
+          class="w-full bg-gold-gradient hover:opacity-95 text-obsidian font-extrabold py-3.5 rounded-xl shadow-gold-sm transition transform active:scale-[0.99] flex items-center justify-center gap-2 text-base">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          تسجيل الدخول للنظام
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-gray-800 flex items-center justify-between text-xs text-gray-500">
+        <span><i class="fa-solid fa-shield-halved text-gold/80 ml-1"></i>تشفير SHA-256</span>
+        <span>الإصدار المطور v2.5</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN APPLICATION SHELL ===================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row no-print">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/70 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-40 h-screen w-72 bg-onyx border-l border-gold-subtle flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-gray-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-obsidian border border-gold flex items-center justify-center shadow-gold-sm shrink-0">
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none">
+              <path d="M32 6L56 20V44L32 58L8 44V20L32 6Z" stroke="#D4AF37" stroke-width="3" fill="rgba(212,175,55,0.1)"/>
+              <text x="32" y="40" text-anchor="middle" fill="#D4AF37" font-family="Cairo" font-weight="900" font-size="24">أ</text>
+            </svg>
+          </div>
+          <div>
+            <h2 id="sidebar-company-name" class="text-base font-extrabold text-gold-gradient leading-tight">الأهدل للصرافة</h2>
+            <p class="text-[11px] text-gray-400">النظام المحاسبي المتكامل</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="lg:hidden text-gray-400 hover:text-gold p-2">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Current User Pill -->
+      <div class="px-4 py-3 border-b border-gray-800/80 bg-charcoal/50 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-gold/20 border border-gold/50 flex items-center justify-center text-gold font-bold text-sm">
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div id="nav-user-name" class="text-sm font-bold text-white truncate">--</div>
+          <div id="nav-user-role" class="text-[11px] text-gold font-semibold truncate">--</div>
+        </div>
+      </div>
+
+      <!-- Navigation Links (All 14 Sections) -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1">
+        <!-- Populated dynamically by JS based on RBAC -->
+      </nav>
+
+      <!-- Logout Footer -->
+      <div class="p-3 border-t border-gray-800">
+        <button id="logout-btn" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-red-950/50 hover:bg-red-900/70 border border-red-500/30 text-red-200 font-bold text-sm transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          تسجيل الخروج الآمن
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-onyx/95 backdrop-blur border-b border-gold-subtle px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="open-sidebar-btn" class="lg:hidden p-2 rounded-lg bg-charcoal border border-gray-700 text-gold hover:border-gold">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <div>
+            <h1 id="page-title" class="text-lg sm:text-xl font-extrabold text-white truncate">الرئيسية</h1>
+            <p id="header-datetime" class="text-[11px] text-gray-400 hidden sm:block"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="navigateTo('sell')" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gold-gradient text-obsidian font-bold text-xs shadow-gold-sm hover:opacity-90 transition">
+            <i class="fa-solid fa-arrow-up-from-bracket"></i> بيع عملة
+          </button>
+          <button onclick="navigateTo('buy')" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-charcoal border border-gold/50 text-gold font-bold text-xs hover:bg-gold/10 transition">
+            <i class="fa-solid fa-arrow-down-to-bracket"></i> شراء عملة
+          </button>
+          <button id="low-balance-bell" onclick="navigateTo('accounts')" class="relative p-2.5 rounded-xl bg-charcoal border border-gray-700 text-gray-300 hover:text-gold hover:border-gold transition" title="التنبيهات">
+            <i class="fa-solid fa-bell"></i>
+            <span id="alert-badge" class="hidden absolute -top-1 -left-1 w-4 h-4 rounded-full bg-red-600 text-[10px] font-bold text-white flex items-center justify-center">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Rate Ticker -->
+      <div class="bg-black border-b border-gray-800/80 overflow-hidden py-1.5 px-2">
+        <div id="rate-ticker" class="animate-ticker gap-8 text-xs font-semibold text-gray-300"></div>
+      </div>
+
+      <!-- Dynamic Page Container -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto pb-20 lg:pb-8">
+        <!-- Active Section Renders Here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Generic Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 overflow-y-auto no-print">
+    <div id="modal-box" class="w-full max-w-2xl bg-onyx border border-gold-subtle rounded-2xl shadow-gold p-5 sm:p-6 section-fade my-8">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3 mb-4">
+        <h3 id="modal-title" class="text-lg font-extrabold text-gold-gradient"></h3>
+        <button onclick="closeModal()" class="text-gray-400 hover:text-gold p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       SECURITY & CRYPTO UTILITIES (SHA-256 via Web Crypto API)
+       ===================================================================== */
+    const STORAGE_KEY = 'alahdal_exchange_db_v1';
+    const SESSION_KEY = 'alahdal_exchange_session_v1';
+    const LOCKOUT_KEY = 'alahdal_exchange_lockout_v1';
+
+    async function sha256Hex(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function decodeSeed() {
+      // Decodes initial admin credential solely for first-time SHA-256 hash generation
+      return atob('bW9uZWZuYXllZg==');
+    }
+
+    /* =====================================================================
+       DEFAULT DATABASE STATE & INITIALIZATION
+       ===================================================================== */
+    const SECTIONS = [
+      { id: 'dashboard', title: 'الرئيسية', icon: 'fa-gauge-high', perm: 'viewDashboard' },
+      { id: 'sell', title: 'بيع العملات', icon: 'fa-money-bill-trend-up', perm: 'doExchange' },
+      { id: 'buy', title: 'شراء العملات', icon: 'fa-hand-holding-dollar', perm: 'doExchange' },
+      { id: 'currencies', title: 'إدارة العملات', icon: 'fa-coins', perm: 'manageCurrencies' },
+      { id: 'rates', title: 'أسعار الصرف', icon: 'fa-chart-line', perm: 'editRates' },
+      { id: 'commissions', title: 'احتساب العمولات', icon: 'fa-percent', perm: 'manageCommissions' },
+      { id: 'accounts', title: 'إدارة الحسابات والأرصدة', icon: 'fa-vault', perm: 'manageAccounts' },
+      { id: 'customers', title: 'حسابات العملاء', icon: 'fa-users', perm: 'manageCustomers' },
+      { id: 'transactions', title: 'سجل العمليات', icon: 'fa-list-check', perm: 'viewTransactions' },
+      { id: 'reports', title: 'التقارير المالية', icon: 'fa-file-invoice-dollar', perm: 'viewReports' },
+      { id: 'users', title: 'إدارة المستخدمين', icon: 'fa-user-gear', perm: 'manageUsers' },
+      { id: 'permissions', title: 'الصلاحيات', icon: 'fa-shield-halved', perm: 'managePermissions' },
+      { id: 'backup', title: 'النسخ الاحتياطي والاستعادة', icon: 'fa-database', perm: 'manageBackup' },
+      { id: 'settings', title: 'الإعدادات', icon: 'fa-gear', perm: 'manageSettings' }
+    ];
+
+    const ROLES = {
+      admin: 'مدير النظام',
+      teller: 'موظف الصرافة',
+      data_entry: 'موظف إدخال البيانات'
+    };
+
+    const PERM_LABELS = {
+      viewDashboard: 'عرض الرئيسية',
+      doExchange: 'تنفيذ البيع والشراء',
+      manageCurrencies: 'إدارة العملات',
+      editRates: 'تعديل أسعار الصرف',
+      manageCommissions: 'إعداد العمولات',
+      manageAccounts: 'إدارة الصندوق والأرصدة',
+      manageCustomers: 'إدارة العملاء',
+      viewTransactions: 'عرض سجل العمليات',
+      viewReports: 'التقارير المالية',
+      manageUsers: 'إدارة المستخدمين',
+      managePermissions: 'إدارة الصلاحيات',
+      manageBackup: 'النسخ الاحتياطي',
+      manageSettings: 'إعدادات النظام'
+    };
+
+    let db = null;
+    let currentUser = null;
+    let activeSection = 'dashboard';
+    let dashboardChart = null;
+    let lockoutInterval = null;
+
+    async function buildDefaultDB() {
+      const adminHash = await sha256Hex(decodeSeed());
+      const tellerHash = await sha256Hex('123456');
+      const now = new Date().toISOString();
+      return {
+        settings: {
+          companyName: 'الأهدل للصرافة',
+          phone: '+967 770 000 000',
+          address: 'اليمن - المركز الرئيسي',
+          whatsappEnabled: true,
+          smsEnabled: false,
+          lowBalanceAlertEnabled: true
+        },
+        nextTxnNum: 1001,
+        nextJournalNum: 5001,
+        users: [
+          { id: 'u1', username: 'الاهدل', fullName: 'مدير النظام (الأهدل)', role: 'admin', passwordHash: adminHash, active: true, createdAt: now },
+          { id: 'u2', username: 'صراف1', fullName: 'أحمد علي - صراف', role: 'teller', passwordHash: tellerHash, active: true, createdAt: now }
+        ],
+        permissions: {
+          admin: Object.keys(PERM_LABELS).reduce((acc, k) => { acc[k] = true; return acc; }, {}),
+          teller: {
+            viewDashboard: true, doExchange: true, manageCurrencies: false, editRates: false,
+            manageCommissions: false, manageAccounts: false, manageCustomers: true, viewTransactions: true,
+            viewReports: true, manageUsers: false, managePermissions: false, manageBackup: false, manageSettings: false
+          },
+          data_entry: {
+            viewDashboard: true, doExchange: true, manageCurrencies: false, editRates: false,
+            manageCommissions: false, manageAccounts: false, manageCustomers: true, viewTransactions: true,
+            viewReports: false, manageUsers: false, managePermissions: false, manageBackup: false, manageSettings: false
+          }
+        },
+        currencies: [
+          { code: 'YER', name: 'الريال اليمني', symbol: 'ر.ي', buyRate: 1, sellRate: 1, balance: 25000000, lowThreshold: 2000000, commType: 'percent', commValue: 0, isBase: true },
+          { code: 'USD', name: 'الدولار الأمريكي', symbol: '$', buyRate: 530, sellRate: 536, balance: 45000, lowThreshold: 5000, commType: 'percent', commValue: 0.5, isBase: false },
+          { code: 'SAR', name: 'الريال السعودي', symbol: 'ر.س', buyRate: 140, sellRate: 142.5, balance: 120000, lowThreshold: 15000, commType: 'percent', commValue: 0.4, isBase: false },
+          { code: 'EUR', name: 'اليورو', symbol: '€', buyRate: 575, sellRate: 585, balance: 12000, lowThreshold: 2000, commType: 'percent', commValue: 0.6, isBase: false },
+          { code: 'GBP', name: 'الجنيه الإسترليني', symbol: '£', buyRate: 670, sellRate: 682, balance: 8000, lowThreshold: 1500, commType: 'percent', commValue: 0.6, isBase: false }
+        ],
+        rateHistory: [
+          { id: 'rh1', timestamp: now, code: 'USD', oldBuy: 528, newBuy: 530, oldSell: 534, newSell: 536, by: 'الاهدل' },
+          { id: 'rh2', timestamp: now, code: 'SAR', oldBuy: 139.5, newBuy: 140, oldSell: 142, newSell: 142.5, by: 'الاهدل' }
+        ],
+        customers: [
+          { id: 'c1', name: 'عميل نقدي عام', phone: '-', balanceYER: 0, notes: 'للعمليات النقدية السريعة', createdAt: now },
+          { id: 'c2', name: 'شركة النور التجارية', phone: '771234567', balanceYER: 0, notes: 'حساب عميل مميز', createdAt: now }
+        ],
+        transactions: [],
+        journalEntries: [],
+        auditLog: [
+          { id: 'al1', timestamp: now, user: 'النظام', action: 'تهيئة النظام', details: 'تم إنشاء قاعدة البيانات الافتراضية بنجاح' }
+        ]
+      };
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    async function loadDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          db = JSON.parse(raw);
+          return;
+        } catch (e) {
+          console.error('Corrupted DB, resetting...', e);
+        }
+      }
+      db = await buildDefaultDB();
+      saveDB();
+    }
+
+    function logAudit(action, details) {
+      db.auditLog.unshift({
+        id: 'al_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        timestamp: new Date().toISOString(),
+        user: currentUser ? currentUser.username : 'النظام',
+        action,
+        details
+      });
+      if (db.auditLog.length > 500) db.auditLog.pop();
+      saveDB();
+    }
+
+    /* =====================================================================
+       FORMATTING & TOAST HELPERS
+       ===================================================================== */
+    function fmtNum(n, decimals = 2) {
+      const num = Number(n) || 0;
+      return num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: decimals });
+    }
+    function fmtDate(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      return d.toLocaleDateString('ar-YE', { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' +
+             d.toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' });
+    }
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-onyx border-gold text-gold',
+        error: 'bg-red-950/95 border-red-500 text-red-200',
+        warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
+        info: 'bg-onyx border-sky-500 text-sky-200'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-3 p-3.5 rounded-xl border shadow-xl text-sm font-bold section-fade ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-lg shrink-0"></i><span class="flex-1">${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3500);
+    }
+    function hasPerm(permKey) {
+      if (!currentUser) return false;
+      if (currentUser.role === 'admin') return true;
+      return !!(db.permissions[currentUser.role] && db.permissions[currentUser.role][permKey]);
+    }
+    function openModal(title, htmlBody) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlBody;
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    /* =====================================================================
+       AUTHENTICATION & LOCKOUT
+       ===================================================================== */
+    function getLockoutState() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCKOUT_KEY)) || { fails: 0, lockedUntil: 0 };
+      } catch {
+        return { fails: 0, lockedUntil: 0 };
+      }
+    }
+    function setLockoutState(state) {
+      localStorage.setItem(LOCKOUT_KEY, JSON.stringify(state));
+    }
+    function updateLockoutUI() {
+      const state = getLockoutState();
+      const now = Date.now();
+      const banner = document.getElementById('login-lockout-banner');
+      const timerEl = document.getElementById('lockout-timer');
+      const btn = document.getElementById('login-submit-btn');
+
+      if (state.lockedUntil > now) {
+        const secs = Math.ceil((state.lockedUntil - now) / 1000);
+        banner.classList.remove('hidden');
+        timerEl.textContent = secs;
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+        if (!lockoutInterval) {
+          lockoutInterval = setInterval(updateLockoutUI, 1000);
+        }
+      } else {
+        banner.classList.add('hidden');
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        if (lockoutInterval) { clearInterval(lockoutInterval); lockoutInterval = null; }
+      }
+    }
+
+    document.getElementById('toggle-login-pwd').addEventListener('click', () => {
+      const input = document.getElementById('login-password');
+      const icon = document.querySelector('#toggle-login-pwd i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const lockState = getLockoutState();
+      if (lockState.lockedUntil > Date.now()) { updateLockoutUI(); return; }
+
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
+
+      const hash = await sha256Hex(password);
+      const user = db.users.find(u => u.username === username && u.passwordHash === hash);
+
+      if (!user) {
+        lockState.fails += 1;
+        if (lockState.fails >= 5) {
+          lockState.lockedUntil = Date.now() + 30000;
+          lockState.fails = 0;
+          setLockoutState(lockState);
+          updateLockoutUI();
+          errEl.textContent = 'تجاوزت عدد المحاولات المسموحة (5). تم القفل لمدة 30 ثانية.';
+        } else {
+          setLockoutState(lockState);
+          errEl.textContent = `بيانات الدخول غير صحيحة. المحاولة ${lockState.fails} من 5.`;
+        }
+        errEl.classList.remove('hidden');
+        logAudit('محاولة دخول فاشلة', `محاولة دخول باسم المستخدم: ${username}`);
+        return;
+      }
+      if (!user.active) {
+        errEl.textContent = 'هذا الحساب معطل حالياً. يرجى التواصل مع مدير النظام.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      setLockoutState({ fails: 0, lockedUntil: 0 });
+      currentUser = user;
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ userId: user.id }));
+      logAudit('تسجيل دخول', `دخول المستخدم ${user.username} (${ROLES[user.role]})`);
+      document.getElementById('login-password').value = '';
+      enterApp();
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      logAudit('تسجيل خروج', `خروج المستخدم ${currentUser.username}`);
+      currentUser = null;
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      showToast('تم تسجيل الخروج بنجاح وأمان', 'info');
+    });
+
+    /* =====================================================================
+       APP SHELL, SIDEBAR, TICKER & NAVIGATION
+       ===================================================================== */
+    function enterApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('sidebar-company-name').textContent = db.settings.companyName;
+      document.getElementById('nav-user-name').textContent = currentUser.fullName || currentUser.username;
+      document.getElementById('nav-user-role').textContent = ROLES[currentUser.role] || currentUser.role;
+      renderSidebar();
+      renderTicker();
+      updateAlertsBadge();
+      navigateTo('dashboard');
+      showToast(`أهلاً بك ${currentUser.username} في ${db.settings.companyName}`, 'success');
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = '';
+      SECTIONS.forEach(sec => {
+        if (!hasPerm(sec.perm)) return;
+        const btn = document.createElement('button');
+        const active = activeSection === sec.id;
+        btn.className = `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition ${
+          active
+            ? 'bg-gold-gradient text-obsidian shadow-gold-sm'
+            : 'text-gray-300 hover:bg-charcoal hover:text-gold'
+        }`;
+        btn.innerHTML = `<i class="fa-solid ${sec.icon} w-5 text-center"></i><span class="truncate">${sec.title}</span>`;
+        btn.onclick = () => {
+          navigateTo(sec.id);
+          closeMobileSidebar();
+        };
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderTicker() {
+      const el = document.getElementById('rate-ticker');
+      const items = db.currencies.filter(c => !c.isBase).map(c =>
+        `<span class="inline-flex items-center gap-2 whitespace-nowrap">
+          <span class="text-gold font-extrabold">${c.name} (${c.code})</span>
+          <span class="text-emerald-400">شراء: ${fmtNum(c.buyRate)}</span>
+          <span class="text-gray-600">|</span>
+          <span class="text-amber-300">بيع: ${fmtNum(c.sellRate)}</span>
+        </span>`
+      ).join('');
+      el.innerHTML = items + items; // duplicate for seamless loop
+    }
+
+    function updateAlertsBadge() {
+      const low = db.currencies.filter(c => c.balance <= c.lowThreshold);
+      const badge = document.getElementById('alert-badge');
+      if (low.length > 0 && db.settings.lowBalanceAlertEnabled) {
+        badge.textContent = low.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+    }
+    document.getElementById('open-sidebar-btn').addEventListener('click', openMobileSidebar);
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+    function navigateTo(sectionId) {
+      const sec = SECTIONS.find(s => s.id === sectionId);
+      if (!sec || !hasPerm(sec.perm)) {
+        showToast('ليس لديك صلاحية للوصول إلى هذا القسم', 'error');
+        return;
+      }
+      activeSection = sectionId;
+      document.getElementById('page-title').textContent = sec.title;
+      renderSidebar();
+      const container = document.getElementById('main-content');
+      container.innerHTML = '';
+
+      switch (sectionId) {
+        case 'dashboard': renderDashboard(container); break;
+        case 'sell': renderExchangeForm(container, 'sell'); break;
+        case 'buy': renderExchangeForm(container, 'buy'); break;
+        case 'currencies': renderCurrencies(container); break;
+        case 'rates': renderRates(container); break;
+        case 'commissions': renderCommissions(container); break;
+        case 'accounts': renderAccounts(container); break;
+        case 'customers': renderCustomers(container); break;
+        case 'transactions': renderTransactions(container); break;
+        case 'reports': renderReports(container); break;
+        case 'users': renderUsers(container); break;
+        case 'permissions': renderPermissions(container); break;
+        case 'backup': renderBackup(container); break;
+        case 'settings': renderSettings(container); break;
+      }
+    }
+
+    /* =====================================================================
+       SECTION 1: DASHBOARD (الرئيسية)
+       ===================================================================== */
+    function renderDashboard(el) {
+      const totalYERVal = db.currencies.reduce((sum, c) => sum + (c.isBase ? c.balance : c.balance * c.buyRate), 0);
+      const usdRate = (db.currencies.find(c => c.code === 'USD') || { buyRate: 530 }).buyRate;
+      const totalUSDVal = totalYERVal / usdRate;
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayTxns = db.transactions.filter(t => t.timestamp.startsWith(todayStr));
+      const totalCommissions = db.transactions.reduce((s, t) => s + (t.commissionYER || 0), 0);
+      const netProfit = db.transactions.reduce((s, t) => s + (t.profitYER || 0) + (t.commissionYER || 0), 0);
+
+      const lowCurrencies = db.currencies.filter(c => c.balance <= c.lowThreshold);
+
+      el.innerHTML = `
+        <div class="space-y-6 section-fade">
+          ${lowCurrencies.length > 0 && db.settings.lowBalanceAlertEnabled ? `
+            <div class="p-4 rounded-2xl bg-amber-950/50 border border-amber-500/50 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 text-amber-200 font-bold text-sm">
+                <i class="fa-solid fa-triangle-exclamation text-amber-400 text-xl"></i>
+                <span>تنبيه انخفاض رصيد: ${lowCurrencies.map(c => `${c.name} (${fmtNum(c.balance)} ${c.symbol})`).join('، ')}</span>
+              </div>
+              <button onclick="navigateTo('accounts')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-obsidian text-xs font-extrabold">إدارة الصندوق</button>
+            </div>
+          ` : ''}
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-onyx border border-gold-subtle rounded-2xl p-5 shadow-gold-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-gray-400">إجمالي السيولة (مكافئ ريال)</span>
+                <span class="w-9 h-9 rounded-xl bg-gold/15 text-gold flex items-center justify-center"><i class="fa-solid fa-vault"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold text-gold-gradient">${fmtNum(totalYERVal, 0)} <span class="text-xs text-gray-400">ر.ي</span></div>
+              <div class="text-xs text-gray-400 mt-1">≈ ${fmtNum(totalUSDVal, 2)} دولار أمريكي</div>
+            </div>
+
+            <div class="bg-onyx border border-gray-800 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-gray-400">عمليات اليوم</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-right-left"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold text-white">${todayTxns.length} <span class="text-xs text-gray-400">عملية</span></div>
+              <div class="text-xs text-gray-400 mt-1">بيع: ${todayTxns.filter(t => t.type === 'sell').length} | شراء: ${todayTxns.filter(t => t.type === 'buy').length}</div>
+            </div>
+
+            <div class="bg-onyx border border-gray-800 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-gray-400">إجمالي العمولات المحصلة</span>
+                <span class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-percent"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold text-white">${fmtNum(totalCommissions, 0)} <span class="text-xs text-gray-400">ر.ي</span></div>
+              <div class="text-xs text-gray-400 mt-1">من ${db.transactions.length} عملية مسجلة</div>
+            </div>
+
+            <div class="bg-onyx border border-gray-800 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-gray-400">صافي الأرباح المقدرة</span>
+                <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-gold flex items-center justify-center"><i class="fa-solid fa-sack-dollar"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold text-emerald-400">${fmtNum(netProfit, 0)} <span class="text-xs text-gray-400">ر.ي</span></div>
+              <div class="text-xs text-gray-400 mt-1">فروقات أسعار + عمولات</div>
+            </div>
+          </div>
+
+          <!-- Quick Actions & Chart -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-onyx border border-gold-subtle rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold text-white"><i class="fa-solid fa-chart-column text-gold ml-2"></i>ملخص حركة البيع والشراء</h3>
+                <span class="text-xs text-gray-400">بالريال اليمني</span>
+              </div>
+              <div class="h-64 relative">
+                <canvas id="dashboard-activity-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-onyx border border-gray-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <h3 class="text-base font-extrabold text-white mb-4"><i class="fa-solid fa-bolt text-gold ml-2"></i>إجراءات سريعة</h3>
+                <div class="grid grid-cols-1 gap-2.5">
+                  <button onclick="navigateTo('sell')" class="w-full py-3 px-4 rounded-xl bg-gold-gradient text-obsidian font-extrabold text-sm flex items-center justify-between hover:opacity-95 transition">
+                    <span><i class="fa-solid fa-money-bill-trend-up ml-2"></i>تنفيذ عملية بيع عملة</span>
+                    <i class="fa-solid fa-chevron-left"></i>
+                  </button>
+                  <button onclick="navigateTo('buy')" class="w-full py-3 px-4 rounded-xl bg-charcoal border border-gold/50 text-gold font-extrabold text-sm flex items-center justify-between hover:bg-gold/10 transition">
+                    <span><i class="fa-solid fa-hand-holding-dollar ml-2"></i>تنفيذ عملية شراء عملة</span>
+                    <i class="fa-solid fa-chevron-left"></i>
+                  </button>
+                  <button onclick="navigateTo('rates')" class="w-full py-3 px-4 rounded-xl bg-charcoal border border-gray-700 text-gray-200 font-bold text-sm flex items-center justify-between hover:border-gold transition">
+                    <span><i class="fa-solid fa-chart-line text-gold ml-2"></i>تحديث أسعار الصرف</span>
+                    <i class="fa-solid fa-chevron-left"></i>
+                  </button>
+                  <button onclick="navigateTo('reports')" class="w-full py-3 px-4 rounded-xl bg-charcoal border border-gray-700 text-gray-200 font-bold text-sm flex items-center justify-between hover:border-gold transition">
+                    <span><i class="fa-solid fa-file-invoice-dollar text-gold ml-2"></i>التقارير المالية والطباعة</span>
+                    <i class="fa-solid fa-chevron-left"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-gray-800 text-xs text-gray-400 flex justify-between">
+                <span>العملاء المسجلون: <strong class="text-white">${db.customers.length}</strong></span>
+                <span>العملات: <strong class="text-gold">${db.currencies.length}</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Currency Balances Grid -->
+          <div class="bg-onyx border border-gray-800 rounded-2xl p-5">
+            <h3 class="text-base font-extrabold text-white mb-4"><i class="fa-solid fa-coins text-gold ml-2"></i>أرصدة العملات في الصندوق</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              ${db.currencies.map(c => `
+                <div class="bg-charcoal border ${c.balance <= c.lowThreshold ? 'border-amber-500/70' : 'border-gray-700/80'} rounded-xl p-4">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-extrabold text-gold text-sm">${c.code}</span>
+                    <span class="text-xs text-gray-400">${c.symbol}</span>
+                  </div>
+                  <div class="text-xs text-gray-300 mb-2 truncate">${c.name}</div>
+                  <div class="text-lg font-extrabold text-white">${fmtNum(c.balance, 2)}</div>
+                  ${!c.isBase ? `<div class="mt-2 pt-2 border-t border-gray-700/60 flex justify-between text-[11px] text-gray-400">
+                    <span>شراء: <b class="text-emerald-400">${c.buyRate}</b></span>
+                    <span>بيع: <b class="text-amber-300">${c.sellRate}</b></span>
+                  </div>` : `<div class="mt-2 pt-2 border-t border-gray-700/60 text-[11px] text-gold font-bold">العملة الأساسية</div>`}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Render Chart.js
+      const ctx = document.getElementById('dashboard-activity-chart');
+      if (ctx) {
+        if (dashboardChart) dashboardChart.destroy();
+        const nonBase = db.currencies.filter(c => !c.isBase);
+        const labels = nonBase.map(c => c.code);
+        const buyData = nonBase.map(c => db.transactions.filter(t => t.currency === c.code && t.type === 'buy').reduce((s, t) => s + t.netYER, 0));
+        const sellData = nonBase.map(c => db.transactions.filter(t => t.currency === c.code && t.type === 'sell').reduce((s, t) => s + t.netYER, 0));
+
+        dashboardChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'إجمالي الشراء (ر.ي)', data: buyData, backgroundColor: '#10b981', borderRadius: 6 },
+              { label: 'إجمالي البيع (ر.ي)', data: sellData, backgroundColor: '#D4AF37', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#f8f9fa', font: { family: 'Cairo' } } } },
+            scales: {
+              x: { ticks: { color: '#9ca3af', font: { family: 'Cairo' } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+              y: { ticks: { color: '#9ca3af', font: { family: 'Cairo' } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+            }
+          }
+        });
+      }
+    }
+
+    /* =====================================================================
+       SECTIONS 2 & 3: SELL & BUY CURRENCY (بيع وشراء العملات)
+       ===================================================================== */
+    function renderExchangeForm(el, type) {
+      const isSell = type === 'sell';
+      const title = isSell ? 'عملية بيع عملة أجنبية للعميل' : 'عملية شراء عملة أجنبية من العميل';
+      const badgeColor = isSell ? 'text-gold bg-gold/15 border-gold/40' : 'text-emerald-400 bg-emerald-500/15 border-emerald-500/40';
+      const nonBase = db.currencies.filter(c => !c.isBase);
+      const txnId = 'TXN-' + db.nextTxnNum;
+
+      el.innerHTML = `
+        <div class="max-w-3xl mx-auto section-fade">
+          <div class="bg-onyx border border-gold-subtle rounded-2xl p-5 sm:p-7 shadow-gold-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-800 pb-4 mb-5">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold border ${badgeColor} mb-2">
+                  ${isSell ? 'بيع عملة (نخرج عملة ← نستلم ريال يمني)' : 'شراء عملة (نستلم عملة ← نخرج ريال يمني)'}
+                </span>
+                <h2 class="text-xl font-extrabold text-white">${title}</h2>
+              </div>
+              <div class="text-left">
+                <div class="text-xs text-gray-400">رقم العملية التلقائي</div>
+                <div class="text-lg font-extrabold text-gold">${txnId}</div>
+              </div>
+            </div>
+
+            <form id="exchange-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-bold text-gray-300 mb-1.5">العميل</label>
+                  <select id="ex-customer" class="w-full bg-charcoal border border-gray-700 focus:border-gold rounded-xl py-2.5 px-3 text-white outline-none">
+                    ${db.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-gray-300 mb-1.5">العملة</label>
+                  <select id="ex-currency" class="w-full bg-charcoal border border-gray-700 focus:border-gold rounded-xl py-2.5 px-3 text-white outline-none">
+                    ${nonBase.map(c => `<option value="${c.code}">${c.name} (${c.code}) - الرصيد: ${fmtNum(c.balance)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-sm font-bold text-gray-300 mb-1.5">المبلغ بالعملة</label>
+                  <input id="ex-amount" type="number" step="0.01" min="0.01" required placeholder="0.00"
+                    class="w-full bg-charcoal border border-gray-700 focus:border-gold rounded-xl py-2.5 px-3 text-white font-bold outline-none" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-gray-300 mb-1.5">سعر الصرف (${isSell ? 'بيع' : 'شراء'})</label>
+                  <input id="ex-rate" type="number" step="0.01" min="0.01" required
+                    class="w-full bg-charcoal border border-gray-700 focus:border-gold rounded-xl py-2.5 px-3 text-gold font-bold outline-none" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-gray-300 mb-1.5">العمولة (ر.ي)</label>
+                  <input id="ex-commission" type="number" step="0.01" min="0" value="0"
+                    class="w-full bg-charcoal border border-gray-700 focus:border-gold rounded-xl py-2.5 px-3 text-white font-bold outline-none" />
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-obsidian border border-gold/40 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div class="text-xs text-gray-400">المعادل الأساسي بالريال اليمني</div>
+                  <div id="ex-base-yer" class="text-lg font-bold text-gray-200">0 ر.ي</div>
+                </div>
+                <div class="text-left">
+                  <div class="text-xs text-gold font-bold">الصافي النهائي (${isSell ? 'المطلوب من العميل' : 'المدفوع للعميل'})</div>
+                  <div id="ex-net-yer" class="text-2xl font-extrabold text-gold-gradient">0 ر.ي</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-bold text-gray-300 mb-1.5">اسم الموظف المنفذ</label>
+                  <input type="text" readonly value="${currentUser.fullName || currentUser.username}"
+                    class="w-full bg-charcoal/50 border border-gray-800 rounded-xl py-2.5 px-3 text-gray-400 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-gray-300 mb-1.5">ملاحظات</label>
+                  <input id="ex-notes" type="text" placeholder="ملاحظات اختيارية..."
+                    class="w-full bg-charcoal border border-gray-700 focus:border-gold rounded-xl py-2.5 px-3 text-white outline-none" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-xl ${isSell ? 'bg-gold-gradient text-obsidian' : 'bg-emerald-500 hover:bg-emerald-400 text-obsidian'} font-extrabold text-base shadow-gold-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check-double"></i>
+                اعتماد وتنفيذ العملية (${txnId})
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      const curSelect = document.getElementById('ex-currency');
+      const amtInput = document.getElementById('ex-amount');
+      const rateInput = document.getElementById('ex-rate');
+      const commInput = document.getElementById('ex-commission');
+
+      function loadRateAndCalc(recalcComm = true) {
+        const cur = db.currencies.find(c => c.code === curSelect.value);
+        if (!cur) return;
+        if (recalcComm) {
+          rateInput.value = isSell ? cur.sellRate : cur.buyRate;
+        }
+        const amt = parseFloat(amtInput.value) || 0;
+        const rate = parseFloat(rateInput.value) || 0;
+        const baseYER = amt * rate;
+        if (recalcComm) {
+          const comm = cur.commType === 'percent' ? (baseYER * (cur.commValue / 100)) : cur.commValue;
+          commInput.value = amt > 0 ? comm.toFixed(2) : '0';
+        }
+        const commVal = parseFloat(commInput.value) || 0;
+        const netYER = isSell ? (baseYER + commVal) : Math.max(0, baseYER - commVal);
+        document.getElementById('ex-base-yer').textContent = fmtNum(baseYER, 2) + ' ر.ي';
+        document.getElementById('ex-net-yer').textContent = fmtNum(netYER, 2) + ' ر.ي';
+      }
+
+      curSelect.addEventListener('change', () => loadRateAndCalc(true));
+      amtInput.addEventListener('input', () => loadRateAndCalc(true));
+      rateInput.addEventListener('input', () => loadRateAndCalc(false));
+      commInput.addEventListener('input', () => loadRateAndCalc(false));
+      loadRateAndCalc(true);
+
+      document.getElementById('exchange-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cur = db.currencies.find(c => c.code === curSelect.value);
+        const yer = db.currencies.find(c => c.isBase);
+        const cust = db.customers.find(c => c.id === document.getElementById('ex-customer').value);
+        const amount = parseFloat(amtInput.value) || 0;
+        const rate = parseFloat(rateInput.value) || 0;
+        const commYER = parseFloat(commInput.value) || 0;
+        const notes = document.getElementById('ex-notes').value.trim();
+
+        if (amount <= 0 || rate <= 0) { showToast('يرجى إدخال مبلغ وسعر صرف صحيحين', 'error'); return; }
+        const baseYER = amount * rate;
+        const netYER = isSell ? (baseYER + commYER) : Math.max(0, baseYER - commYER);
+
+        // Atomic balance validation
+        if (isSell && cur.balance < amount) {
+          showToast(`رصيد ${cur.name} غير كافٍ! المتوفر: ${fmtNum(cur.balance)} ${cur.symbol}`, 'error');
+          return;
+        }
+        if (!isSell && yer.balance < netYER) {
+          showToast(`رصيد الصندوق (الريال اليمني) غير كافٍ! المتوفر: ${fmtNum(yer.balance)} ر.ي`, 'error');
+          return;
+        }
+
+        // Update Balances Atomically
+        if (isSell) {
+          cur.balance -= amount;
+          yer.balance += netYER;
+        } else {
+          cur.balance += amount;
+          yer.balance -= netYER;
+        }
+
+        const midRate = (cur.buyRate + cur.sellRate) / 2;
+        const spreadProfit = isSell ? (rate - midRate) * amount : (midRate - rate) * amount;
+
+        const txn = {
+          id: 'TXN-' + db.nextTxnNum++,
+          timestamp: new Date().toISOString(),
+          type,
+          customerId: cust.id,
+          customerName: cust.name,
+          currency: cur.code,
+          currencyName: cur.name,
+          amount,
+          rate,
+          baseYER,
+          commissionYER: commYER,
+          netYER,
+          profitYER: Math.max(0, spreadProfit),
+          employee: currentUser.fullName || currentUser.username,
+          notes
+        };
+        db.transactions.unshift(txn);
+
+        // Accounting Journal Entry
+        db.journalEntries.unshift({
+          id: 'JRN-' + db.nextJournalNum++,
+          timestamp: txn.timestamp,
+          ref: txn.id,
+          description: `${isSell ? 'بيع' : 'شراء'} ${fmtNum(amount)} ${cur.code} بسعر ${rate} - العميل: ${cust.name}`,
+          debitAccount: isSell ? 'الصندوق (YER)' : `صندوق العملة (${cur.code})`,
+          creditAccount: isSell ? `صندوق العملة (${cur.code})` : 'الصندوق (YER)',
+          amountYER: netYER
+        });
+
+        logAudit(isSell ? 'بيع عملة' : 'شراء عملة', `${txn.id}: ${fmtNum(amount)} ${cur.code} مقابل ${fmtNum(netYER)} ر.ي`);
+        saveDB();
+        updateAlertsBadge();
+        showToast(`تم تنفيذ العملية ${txn.id} بنجاح وتحديث الأرصدة`, 'success');
+        if (cur.balance <= cur.lowThreshold) {
+          showToast(`تنبيه: رصيد ${cur.name} انخفض تحت الحد الأدنى!`, 'warning');
+        }
+        showReceiptModal(txn);
+        renderExchangeForm(el, type);
+      });
+    }
+
+    /* =====================================================================
+       SECTION 4: CURRENCIES MANAGEMENT (إدارة العملات)
+       ===================================================================== */
+    function renderCurrencies(el) {
+      el.innerHTML = `
+        <div class="space-y-5 section-fade">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-extrabold text-white">قائمة العملات المدعومة</h2>
+            <button onclick="openAddCurrencyModal()" class="px-4 py-2.5 rounded-xl bg-gold-gradient text-obsidian font-extrabold text-sm shadow-gold-sm hover:opacity-90">
+              <i class="fa-solid fa-plus ml-1"></i> إضافة عملة جديدة
+            </button>
+          </div>
+          <div class="bg-onyx border border-gray-800 rounded-2xl overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-charcoal text-gold border-b border-gray-800">
+                <tr>
+                  <th class="p-3.5">الرمز</th>
+                  <th class="p-3.5">اسم العملة</th>
+                  <th class="p-3.5">الشعار</th>
+                  <th class="p-3.5">سعر الشراء</th>
+                  <th class="p-3.5">سعر البيع</th>
+                  <th class="p-3.5">الرصيد الحالي</th>
+                  <th class="p-3.5">حد التنبيه</th>
+                  <th class="p-3.5">إجراء</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800/70">
+                ${db.currencies.map(c => `
+                  <tr class="hover:bg-charcoal/50 transition">
+                    <td class="p-3.5 font-extrabold text-gold">${c.code}</td>
+                    <td class="p-3.5 font-bold text-white">${c.name} ${c.isBase ? '<span class="text-[10px] bg-gold/20 text-gold px-2 py-0.5 rounded-full mr-1">أساسية</span>' : ''}</td>
+                    <td class="p-3.5 text-gray-300">${c.symbol}</td>
+                    <td class="p-3.5 text-emerald-400 font-bold">${fmtNum(c.buyRate)}</td>
+                    <td class="p-3.5 text-amber-300 font-bold">${fmtNum(c.sellRate)}</td>
+                    <td class="p-3.5 font-extrabold">${fmtNum(c.balance, 2)}</td>
+                    <td class="p-3.5 text-gray-400">${fmtNum(c.lowThreshold, 0)}</td>
+                    <td class="p-3.5">
+                      <button onclick="openEditCurrencyModal('${c.code}')" class="px-3 py-1 rounded-lg bg-charcoal border border-gray-700 hover:border-gold text-gold text-xs font-bold">
+                        <i class="fa-solid fa-pen ml-1"></i>تعديل
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddCurrencyModal() {
+      openModal('إضافة عملة جديدة', `
+        <form id="add-cur-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block text-xs font-bold text-gray-300 mb-1">رمز العملة (Code)</label><input id="nc-code" required maxlength="5" placeholder="AED" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white uppercase outline-none focus:border-gold"/></div>
+            <div><label class="block text-xs font-bold text-gray-300 mb-1">اسم العملة</label><input id="nc-name" required placeholder="الدرهم الإماراتي" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+            <div><label class="block text-xs font-bold text-gray-300 mb-1">الشعار</label><input id="nc-symbol" required placeholder="د.إ" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block text-xs font-bold text-gray-300 mb-1">سعر الشراء</label><input id="nc-buy" type="number" step="0.01" required class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+            <div><label class="block text-xs font-bold text-gray-300 mb-1">سعر البيع</label><input id="nc-sell" type="number" step="0.01" required class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+            <div><label class="block text-xs font-bold text-gray-300 mb-1">الرصيد الافتتاحي</label><input id="nc-bal" type="number" step="0.01" value="0" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-gradient text-obsidian font-extrabold">حفظ العملة</button>
+        </form>
+      `);
+      document.getElementById('add-cur-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('nc-code').value.trim().toUpperCase();
+        if (db.currencies.some(c => c.code === code)) { showToast('رمز العملة موجود مسبقاً', 'error'); return; }
+        db.currencies.push({
+          code,
+          name: document.getElementById('nc-name').value.trim(),
+          symbol: document.getElementById('nc-symbol').value.trim(),
+          buyRate: parseFloat(document.getElementById('nc-buy').value),
+          sellRate: parseFloat(document.getElementById('nc-sell').value),
+          balance: parseFloat(document.getElementById('nc-bal').value) || 0,
+          lowThreshold: 1000,
+          commType: 'percent',
+          commValue: 0.5,
+          isBase: false
+        });
+        logAudit('إضافة عملة', `إضافة عملة جديدة: ${code}`);
+        saveDB();
+        renderTicker();
+        closeModal();
+        showToast('تمت إضافة العملة بنجاح', 'success');
+        navigateTo('currencies');
+      });
+    }
+
+    function openEditCurrencyModal(code) {
+      const c = db.currencies.find(x => x.code === code);
+      if (!c) return;
+      openModal(`تعديل العملة: ${c.name} (${c.code})`, `
+        <form id="edit-cur-form" class="space-y-4">
+          <div><label class="block text-xs font-bold text-gray-300 mb-1">اسم العملة</label><input id="ec-name" required value="${c.name}" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-gray-300 mb-1">الشعار</label><input id="ec-symbol" required value="${c.symbol}" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+            <div><label class="block text-xs font-bold text-gray-300 mb-1">حد التنبيه لانخفاض الرصيد</label><input id="ec-low" type="number" step="1" value="${c.lowThreshold}" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-gradient text-obsidian font-extrabold">حفظ التعديلات</button>
+        </form>
+      `);
+      document.getElementById('edit-cur-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        c.name = document.getElementById('ec-name').value.trim();
+        c.symbol = document.getElementById('ec-symbol').value.trim();
+        c.lowThreshold = parseFloat(document.getElementById('ec-low').value) || 0;
+        logAudit('تعديل عملة', `تحديث بيانات العملة ${c.code}`);
+        saveDB();
+        updateAlertsBadge();
+        renderTicker();
+        closeModal();
+        showToast('تم تحديث بيانات العملة', 'success');
+        navigateTo('currencies');
+      });
+    }
+
+    /* =====================================================================
+       SECTION 5: EXCHANGE RATES (أسعار الصرف)
+       ===================================================================== */
+    function renderRates(el) {
+      const nonBase = db.currencies.filter(c => !c.isBase);
+      el.innerHTML = `
+        <div class="space-y-6 section-fade">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${nonBase.map(c => `
+              <div class="bg-onyx border border-gold-subtle rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-lg font-extrabold text-white">${c.name} <span class="text-gold">(${c.code})</span></h3>
+                    <p class="text-xs text-gray-400">مقابل الريال اليمني (YER)</p>
+                  </div>
+                  <span class="w-10 h-10 rounded-xl bg-gold/15 text-gold font-extrabold flex items-center justify-center">${c.symbol}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                  <div>
+                    <label class="block text-xs font-bold text-emerald-400 mb-1">سعر الشراء</label>
+                    <input id="rate-buy-${c.code}" type="number" step="0.01" value="${c.buyRate}" class="w-full bg-charcoal border border-gray-700 focus:border-emerald-400 rounded-xl p-2.5 text-white font-bold outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-amber-300 mb-1">سعر البيع</label>
+                    <input id="rate-sell-${c.code}" type="number" step="0.01" value="${c.sellRate}" class="w-full bg-charcoal border border-gray-700 focus:border-gold rounded-xl p-2.5 text-white font-bold outline-none" />
+                  </div>
+                </div>
+                <button onclick="updateCurrencyRate('${c.code}')" class="w-full py-2.5 rounded-xl bg-gold-gradient text-obsidian font-extrabold text-sm hover:opacity-90">
+                  <i class="fa-solid fa-rotate ml-1"></i> تحديث السعر وحفظ السجل
+                </button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="bg-onyx border border-gray-800 rounded-2xl p-5 overflow-x-auto">
+            <h3 class="text-base font-extrabold text-white mb-4"><i class="fa-solid fa-clock-rotate-left text-gold ml-2"></i>سجل تغيّر أسعار الصرف</h3>
+            <table class="w-full text-sm text-right">
+              <thead class="bg-charcoal text-gold border-b border-gray-800">
+                <tr>
+                  <th class="p-3">التاريخ والوقت</th>
+                  <th class="p-3">العملة</th>
+                  <th class="p-3">الشراء (سابق ← جديد)</th>
+                  <th class="p-3">البيع (سابق ← جديد)</th>
+                  <th class="p-3">بواسطة</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800/70">
+                ${db.rateHistory.map(r => `
+                  <tr>
+                    <td class="p-3 text-gray-400 text-xs">${fmtDate(r.timestamp)}</td>
+                    <td class="p-3 font-extrabold text-gold">${r.code}</td>
+                    <td class="p-3"><span class="text-gray-400">${r.oldBuy}</span> ← <span class="text-emerald-400 font-bold">${r.newBuy}</span></td>
+                    <td class="p-3"><span class="text-gray-400">${r.oldSell}</span> ← <span class="text-amber-300 font-bold">${r.newSell}</span></td>
+                    <td class="p-3 text-gray-300">${r.by}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateCurrencyRate(code) {
+      const c = db.currencies.find(x => x.code === code);
+      const newBuy = parseFloat(document.getElementById(`rate-buy-${code}`).value);
+      const newSell = parseFloat(document.getElementById(`rate-sell-${code}`).value);
+      if (isNaN(newBuy) || isNaN(newSell) || newBuy <= 0 || newSell <= 0) {
+        showToast('يرجى إدخال أسعار صحيحة أكبر من الصفر', 'error'); return;
+      }
+      db.rateHistory.unshift({
+        id: 'rh_' + Date.now(),
+        timestamp: new Date().toISOString(),
+        code,
+        oldBuy: c.buyRate, newBuy,
+        oldSell: c.sellRate, newSell,
+        by: currentUser.username
+      });
+      c.buyRate = newBuy;
+      c.sellRate = newSell;
+      logAudit('تحديث سعر صرف', `${code}: شراء ${newBuy} | بيع ${newSell}`);
+      saveDB();
+      renderTicker();
+      showToast(`تم تحديث سعر ${c.name} بنجاح`, 'success');
+      navigateTo('rates');
+    }
+
+    /* =====================================================================
+       SECTION 6: COMMISSIONS (احتساب العمولات)
+       ===================================================================== */
+    function renderCommissions(el) {
+      const totalComm = db.transactions.reduce((s, t) => s + (t.commissionYER || 0), 0);
+      const nonBase = db.currencies.filter(c => !c.isBase);
+      el.innerHTML = `
+        <div class="space-y-6 section-fade">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-onyx border border-gold-subtle rounded-2xl p-5 flex flex-col justify-center">
+              <div class="text-sm text-gray-400 font-bold">إجمالي العمولات المحصلة</div>
+              <div class="text-3xl font-extrabold text-gold-gradient mt-2">${fmtNum(totalComm, 2)} <span class="text-sm text-gray-400">ر.ي</span></div>
+            </div>
+            <div class="lg:col-span-2 bg-onyx border border-gray-800 rounded-2xl p-5">
+              <h3 class="text-base font-extrabold text-white mb-3"><i class="fa-solid fa-calculator text-gold ml-2"></i>حاسبة العمولات السريعة</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">العملة</label>
+                  <select id="calc-cur" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none">
+                    ${nonBase.map(c => `<option value="${c.code}">${c.name} (${c.code})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">المبلغ بالعملة</label>
+                  <input id="calc-amt" type="number" value="1000" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-obsidian border border-gold/40 text-center">
+                  <div class="text-[11px] text-gray-400">العمولة المقدرة</div>
+                  <div id="calc-res" class="text-lg font-extrabold text-gold">0 ر.ي</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-onyx border border-gray-800 rounded-2xl p-5 overflow-x-auto">
+            <h3 class="text-base font-extrabold text-white mb-4">قواعد العمولة الافتراضية لكل عملة</h3>
+            <table class="w-full text-sm text-right">
+              <thead class="bg-charcoal text-gold border-b border-gray-800">
+                <tr>
+                  <th class="p-3">العملة</th>
+                  <th class="p-3">نوع العمولة</th>
+                  <th class="p-3">القيمة</th>
+                  <th class="p-3">حفظ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800">
+                ${nonBase.map(c => `
+                  <tr>
+                    <td class="p-3 font-bold text-white">${c.name} (${c.code})</td>
+                    <td class="p-3">
+                      <select id="ct-${c.code}" class="bg-charcoal border border-gray-700 rounded-lg p-2 text-white">
+                        <option value="percent" ${c.commType === 'percent' ? 'selected' : ''}>نسبة مئوية (%)</option>
+                        <option value="fixed" ${c.commType === 'fixed' ? 'selected' : ''}>مبلغ ثابت (ر.ي)</option>
+                      </select>
+                    </td>
+                    <td class="p-3">
+                      <input id="cv-${c.code}" type="number" step="0.01" min="0" value="${c.commValue}" class="w-28 bg-charcoal border border-gray-700 rounded-lg p-2 text-white font-bold" />
+                    </td>
+                    <td class="p-3">
+                      <button onclick="saveCommissionRule('${c.code}')" class="px-3 py-1.5 rounded-lg bg-gold-gradient text-obsidian font-bold text-xs">حفظ</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      const updateCalc = () => {
+        const c = db.currencies.find(x => x.code === document.getElementById('calc-cur').value);
+        const amt = parseFloat(document.getElementById('calc-amt').value) || 0;
+        const base = amt * c.sellRate;
+        const res = c.commType === 'percent' ? base * (c.commValue / 100) : c.commValue;
+        document.getElementById('calc-res').textContent = fmtNum(res, 2) + ' ر.ي';
+      };
+      document.getElementById('calc-cur').addEventListener('change', updateCalc);
+      document.getElementById('calc-amt').addEventListener('input', updateCalc);
+      updateCalc();
+    }
+
+    function saveCommissionRule(code) {
+      const c = db.currencies.find(x => x.code === code);
+      c.commType = document.getElementById(`ct-${code}`).value;
+      c.commValue = parseFloat(document.getElementById(`cv-${code}`).value) || 0;
+      logAudit('تعديل عمولة', `${code}: ${c.commType} = ${c.commValue}`);
+      saveDB();
+      showToast(`تم حفظ قاعدة العمولة لعملة ${c.name}`, 'success');
+    }
+
+    /* =====================================================================
+       SECTION 7: ACCOUNTS & BALANCES (إدارة الحسابات والأرصدة)
+       ===================================================================== */
+    function renderAccounts(el) {
+      el.innerHTML = `
+        <div class="space-y-5 section-fade">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${db.currencies.map(c => {
+              const isLow = c.balance <= c.lowThreshold;
+              return `
+                <div class="bg-onyx border ${isLow ? 'border-amber-500' : 'border-gold-subtle'} rounded-2xl p-5 flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-extrabold text-gold text-base">${c.name} (${c.code})</span>
+                      ${isLow ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">رصيد منخفض</span>' : ''}
+                    </div>
+                    <div class="text-2xl font-extrabold text-white">${fmtNum(c.balance, 2)} <span class="text-sm text-gray-400">${c.symbol}</span></div>
+                    <div class="text-xs text-gray-400 mt-1">حد التنبيه: ${fmtNum(c.lowThreshold, 0)} ${c.symbol}</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button onclick="openVaultMoveModal('${c.code}', 'deposit')" class="flex-1 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs hover:bg-emerald-600/30">
+                      <i class="fa-solid fa-plus ml-1"></i> إيداع
+                    </button>
+                    <button onclick="openVaultMoveModal('${c.code}', 'withdraw')" class="flex-1 py-2 rounded-xl bg-red-600/20 border border-red-500/40 text-red-300 font-bold text-xs hover:bg-red-600/30">
+                      <i class="fa-solid fa-minus ml-1"></i> سحب
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openVaultMoveModal(code, mode) {
+      const c = db.currencies.find(x => x.code === code);
+      const isDep = mode === 'deposit';
+      openModal(`${isDep ? 'إيداع نقدي إلى' : 'سحب نقدي من'} صندوق ${c.name}`, `
+        <form id="vault-move-form" class="space-y-4">
+          <div class="p-3 rounded-xl bg-charcoal text-xs text-gray-300">الرصيد الحالي: <strong class="text-gold">${fmtNum(c.balance, 2)} ${c.symbol}</strong></div>
+          <div><label class="block text-xs font-bold text-gray-300 mb-1">المبلغ (${c.code})</label><input id="vm-amt" type="number" step="0.01" min="0.01" required class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white font-bold outline-none focus:border-gold"/></div>
+          <div><label class="block text-xs font-bold text-gray-300 mb-1">البيان / السبب</label><input id="vm-note" required placeholder="${isDep ? 'تغذية الصندوق' : 'مسحوبات تشغيلية / مصروفات'}" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl ${isDep ? 'bg-emerald-500 text-obsidian' : 'bg-red-500 text-white'} font-extrabold">${isDep ? 'تأكيد الإيداع' : 'تأكيد السحب'}</button>
+        </form>
+      `);
+      document.getElementById('vault-move-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = parseFloat(document.getElementById('vm-amt').value) || 0;
+        const note = document.getElementById('vm-note').value.trim();
+        if (!isDep && c.balance < amt) { showToast('الرصيد غير كافٍ لإتمام السحب', 'error'); return; }
+        c.balance = isDep ? c.balance + amt : c.balance - amt;
+        const amtYER = c.isBase ? amt : amt * c.buyRate;
+        db.journalEntries.unshift({
+          id: 'JRN-' + db.nextJournalNum++,
+          timestamp: new Date().toISOString(),
+          ref: isDep ? 'DEP' : 'WDR',
+          description: `${isDep ? 'إيداع يدوي' : 'سحب يدوي'} ${fmtNum(amt)} ${c.code} - ${note}`,
+          debitAccount: isDep ? `صندوق (${c.code})` : 'حساب رأس المال / مصروفات',
+          creditAccount: isDep ? 'حساب رأس المال / إيرادات' : `صندوق (${c.code})`,
+          amountYER: amtYER
+        });
+        logAudit(isDep ? 'إيداع صندوق' : 'سحب صندوق', `${fmtNum(amt)} ${c.code} - ${note}`);
+        saveDB();
+        updateAlertsBadge();
+        closeModal();
+        showToast('تم تحديث رصيد الصندوق والقيد المحاسبي بنجاح', 'success');
+        navigateTo('accounts');
+      });
+    }
+
+    /* =====================================================================
+       SECTION 8: CUSTOMER ACCOUNTS (حسابات العملاء)
+       ===================================================================== */
+    function renderCustomers(el) {
+      el.innerHTML = `
+        <div class="space-y-5 section-fade">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-extrabold text-white">دليل وحسابات العملاء</h2>
+            <button onclick="openAddCustomerModal()" class="px-4 py-2.5 rounded-xl bg-gold-gradient text-obsidian font-extrabold text-sm">
+              <i class="fa-solid fa-user-plus ml-1"></i> إضافة عميل جديد
+            </button>
+          </div>
+          <div class="bg-onyx border border-gray-800 rounded-2xl overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-charcoal text-gold border-b border-gray-800">
+                <tr>
+                  <th class="p-3.5">اسم العميل</th>
+                  <th class="p-3.5">رقم الهاتف</th>
+                  <th class="p-3.5">عدد العمليات</th>
+                  <th class="p-3.5">ملاحظات</th>
+                  <th class="p-3.5">كشف الحساب</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800/70">
+                ${db.customers.map(c => {
+                  const count = db.transactions.filter(t => t.customerId === c.id).length;
+                  return `
+                    <tr class="hover:bg-charcoal/50">
+                      <td class="p-3.5 font-bold text-white">${c.name}</td>
+                      <td class="p-3.5 text-gray-300" dir="ltr">${c.phone}</td>
+                      <td class="p-3.5 text-gold font-bold">${count}</td>
+                      <td class="p-3.5 text-gray-400 text-xs">${c.notes || '-'}</td>
+                      <td class="p-3.5">
+                        <button onclick="showCustomerStatement('${c.id}')" class="px-3 py-1.5 rounded-lg bg-charcoal border border-gold/40 text-gold text-xs font-bold hover:bg-gold/10">
+                          <i class="fa-solid fa-file-lines ml-1"></i>كشف حساب
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddCustomerModal() {
+      openModal('إضافة عميل جديد', `
+        <form id="add-cust-form" class="space-y-4">
+          <div><label class="block text-xs font-bold text-gray-300 mb-1">اسم العميل</label><input id="ncust-name" required class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+          <div><label class="block text-xs font-bold text-gray-300 mb-1">رقم الهاتف</label><input id="ncust-phone" placeholder="77xxxxxxx" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+          <div><label class="block text-xs font-bold text-gray-300 mb-1">ملاحظات</label><input id="ncust-notes" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-gradient text-obsidian font-extrabold">حفظ العميل</button>
+        </form>
+      `);
+      document.getElementById('add-cust-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('ncust-name').value.trim();
+        db.customers.push({
+          id: 'c_' + Date.now(),
+          name,
+          phone: document.getElementById('ncust-phone').value.trim() || '-',
+          balanceYER: 0,
+          notes: document.getElementById('ncust-notes').value.trim(),
+          createdAt: new Date().toISOString()
+        });
+        logAudit('إضافة عميل', name);
+        saveDB();
+        closeModal();
+        showToast('تمت إضافة العميل بنجاح', 'success');
+        navigateTo('customers');
+      });
+    }
+
+    function showCustomerStatement(custId) {
+      const cust = db.customers.find(c => c.id === custId);
+      const txns = db.transactions.filter(t => t.customerId === custId);
+      const rows = txns.length ? txns.map(t => `
+        <tr class="border-b border-gray-800">
+          <td class="p-2 text-xs text-gold font-bold">${t.id}</td>
+          <td class="p-2 text-xs text-gray-400">${fmtDate(t.timestamp)}</td>
+          <td class="p-2 text-xs">${t.type === 'sell' ? '<span class="text-amber-300">بيع</span>' : '<span class="text-emerald-400">شراء</span>'}</td>
+          <td class="p-2 text-xs font-bold">${fmtNum(t.amount)} ${t.currency}</td>
+          <td class="p-2 text-xs font-bold text-white">${fmtNum(t.netYER)} ر.ي</td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" class="p-4 text-center text-gray-400 text-xs">لا توجد عمليات مسجلة لهذا العميل بعد.</td></tr>`;
+
+      openModal(`كشف حساب: ${cust.name}`, `
+        <div class="space-y-4">
+          <div class="p-3 rounded-xl bg-charcoal flex justify-between text-xs">
+            <span>الهاتف: <strong class="text-white">${cust.phone}</strong></span>
+            <span>إجمالي العمليات: <strong class="text-gold">${txns.length}</strong></span>
+          </div>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-right">
+              <thead class="bg-obsidian text-gold text-xs"><tr><th class="p-2">المرجع</th><th class="p-2">التاريخ</th><th class="p-2">النوع</th><th class="p-2">المبلغ</th><th class="p-2">الصافي (ر.ي)</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `);
+    }
+
+    /* =====================================================================
+       SECTION 9: TRANSACTION LOG (سجل العمليات)
+       ===================================================================== */
+    function renderTransactions(el) {
+      el.innerHTML = `
+        <div class="space-y-4 section-fade">
+          <div class="bg-onyx border border-gray-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="tx-search" type="text" placeholder="بحث برقم العملية أو العميل..." class="bg-charcoal border border-gray-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-gold" />
+            <select id="tx-filter-type" class="bg-charcoal border border-gray-700 rounded-xl px-3 py-2 text-sm text-white outline-none">
+              <option value="all">جميع الأنواع</option>
+              <option value="sell">بيع فقط</option>
+              <option value="buy">شراء فقط</option>
+            </select>
+            <select id="tx-filter-cur" class="bg-charcoal border border-gray-700 rounded-xl px-3 py-2 text-sm text-white outline-none">
+              <option value="all">جميع العملات</option>
+              ${db.currencies.filter(c => !c.isBase).map(c => `<option value="${c.code}">${c.code}</option>`).join('')}
+            </select>
+            <button onclick="exportTransactionsCSV()" class="rounded-xl bg-charcoal border border-gold/50 text-gold font-bold text-sm py-2 hover:bg-gold/10">
+              <i class="fa-solid fa-file-csv ml-1"></i> تصدير Excel/CSV
+            </button>
+          </div>
+          <div class="bg-onyx border border-gray-800 rounded-2xl overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-charcoal text-gold border-b border-gray-800">
+                <tr>
+                  <th class="p-3">رقم العملية</th>
+                  <th class="p-3">التاريخ</th>
+                  <th class="p-3">النوع</th>
+                  <th class="p-3">العميل</th>
+                  <th class="p-3">المبلغ</th>
+                  <th class="p-3">السعر</th>
+                  <th class="p-3">العمولة</th>
+                  <th class="p-3">الصافي (ر.ي)</th>
+                  <th class="p-3">إيصال</th>
+                </tr>
+              </thead>
+              <tbody id="tx-table-body" class="divide-y divide-gray-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const renderRows = () => {
+        const q = document.getElementById('tx-search').value.trim().toLowerCase();
+        const tFilter = document.getElementById('tx-filter-type').value;
+        const cFilter = document.getElementById('tx-filter-cur').value;
+        const filtered = db.transactions.filter(t => {
+          if (tFilter !== 'all' && t.type !== tFilter) return false;
+          if (cFilter !== 'all' && t.currency !== cFilter) return false;
+          if (q && !(t.id.toLowerCase().includes(q) || t.customerName.toLowerCase().includes(q))) return false;
+          return true;
+        });
+        const body = document.getElementById('tx-table-body');
+        if (!filtered.length) {
+          body.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-gray-400">لا توجد عمليات مطابقة للبحث.</td></tr>`;
+          return;
+        }
+        body.innerHTML = filtered.map(t => `
+          <tr class="hover:bg-charcoal/50">
+            <td class="p-3 font-extrabold text-gold">${t.id}</td>
+            <td class="p-3 text-xs text-gray-400">${fmtDate(t.timestamp)}</td>
+            <td class="p-3">${t.type === 'sell' ? '<span class="px-2 py-0.5 rounded bg-gold/20 text-gold text-xs font-bold">بيع</span>' : '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-xs font-bold">شراء</span>'}</td>
+            <td class="p-3 text-white font-semibold">${t.customerName}</td>
+            <td class="p-3 font-bold">${fmtNum(t.amount)} ${t.currency}</td>
+            <td class="p-3 text-gray-300">${fmtNum(t.rate)}</td>
+            <td class="p-3 text-gray-300">${fmtNum(t.commissionYER)}</td>
+            <td class="p-3 font-extrabold text-white">${fmtNum(t.netYER)}</td>
+            <td class="p-3"><button onclick="showReceiptModalById('${t.id}')" class="px-2.5 py-1 rounded-lg bg-charcoal border border-gray-700 hover:border-gold text-gold text-xs"><i class="fa-solid fa-print"></i></button></td>
+          </tr>
+        `).join('');
+      };
+
+      document.getElementById('tx-search').addEventListener('input', renderRows);
+      document.getElementById('tx-filter-type').addEventListener('change', renderRows);
+      document.getElementById('tx-filter-cur').addEventListener('change', renderRows);
+      renderRows();
+    }
+
+    function showReceiptModalById(id) {
+      const txn = db.transactions.find(t => t.id === id);
+      if (txn) showReceiptModal(txn);
+    }
+
+    function showReceiptModal(t) {
+      const receiptHTML = `
+        <div id="receipt-content" class="bg-white text-black p-5 rounded-xl border border-gray-300 text-sm space-y-3" dir="rtl">
+          <div class="text-center border-b-2 border-dashed border-gray-400 pb-3">
+            <h3 class="text-xl font-black text-black">${db.settings.companyName}</h3>
+            <p class="text-xs text-gray-600">${db.settings.address} | ${db.settings.phone}</p>
+            <div class="mt-2 inline-block px-3 py-1 bg-black text-amber-400 font-bold text-xs rounded">سند ${t.type === 'sell' ? 'بيع عملة' : 'شراء عملة'}</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div><strong>رقم العملية:</strong> ${t.id}</div>
+            <div><strong>التاريخ:</strong> ${fmtDate(t.timestamp)}</div>
+            <div><strong>العميل:</strong> ${t.customerName}</div>
+            <div><strong>الموظف:</strong> ${t.employee}</div>
+          </div>
+          <div class="border-t border-b border-gray-300 py-3 space-y-1.5 text-xs">
+            <div class="flex justify-between"><span>العملة والمبلغ:</span><strong>${fmtNum(t.amount)} ${t.currency} (${t.currencyName})</strong></div>
+            <div class="flex justify-between"><span>سعر الصرف المعتمد:</span><strong>${fmtNum(t.rate)} ر.ي</strong></div>
+            <div class="flex justify-between"><span>المعادل الأساسي:</span><strong>${fmtNum(t.baseYER)} ر.ي</strong></div>
+            <div class="flex justify-between"><span>العمولة:</span><strong>${fmtNum(t.commissionYER)} ر.ي</strong></div>
+          </div>
+          <div class="flex justify-between text-base font-black pt-1">
+            <span>الصافي النهائي:</span>
+            <span>${fmtNum(t.netYER)} ر.ي</span>
+          </div>
+          ${t.notes ? `<div class="text-xs text-gray-600 pt-1">ملاحظات: ${t.notes}</div>` : ''}
+          <div class="text-center text-[10px] text-gray-500 pt-3 border-t border-dashed border-gray-400">شكراً لتعاملكم مع ${db.settings.companyName}</div>
+        </div>
+        <button onclick="printReceiptHTML()" class="mt-4 w-full py-2.5 rounded-xl bg-gold-gradient text-obsidian font-extrabold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-print"></i> طباعة الإيصال
+        </button>
+      `;
+      openModal(`إيصال عملية ${t.id}`, receiptHTML);
+    }
+
+    function printReceiptHTML() {
+      const content = document.getElementById('receipt-content').outerHTML;
+      const printArea = document.getElementById('print-area');
+      printArea.innerHTML = content;
+      window.print();
+    }
+
+    function exportTransactionsCSV() {
+      const headers = ['رقم العملية', 'التاريخ', 'النوع', 'العميل', 'العملة', 'المبلغ', 'السعر', 'العمولة (ر.ي)', 'الصافي (ر.ي)', 'الموظف', 'ملاحظات'];
+      const rows = db.transactions.map(t => [
+        t.id, fmtDate(t.timestamp), t.type === 'sell' ? 'بيع' : 'شراء', t.customerName, t.currency,
+        t.amount, t.rate, t.commissionYER, t.netYER, t.employee, (t.notes || '').replace(/,/g, ' ')
+      ]);
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `سجل_العمليات_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل ملف Excel/CSV بنجاح', 'success');
+    }
+
+    /* =====================================================================
+       SECTION 10: FINANCIAL REPORTS (التقارير المالية)
+       ===================================================================== */
+    function renderReports(el) {
+      const totalSellYER = db.transactions.filter(t => t.type === 'sell').reduce((s, t) => s + t.netYER, 0);
+      const totalBuyYER = db.transactions.filter(t => t.type === 'buy').reduce((s, t) => s + t.netYER, 0);
+      const totalCommYER = db.transactions.reduce((s, t) => s + (t.commissionYER || 0), 0);
+      const totalProfitYER = db.transactions.reduce((s, t) => s + (t.profitYER || 0) + (t.commissionYER || 0), 0);
+
+      el.innerHTML = `
+        <div class="space-y-6 section-fade">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-extrabold text-white">التقارير المالية والأرباح والخسائر</h2>
+            <div class="flex gap-2">
+              <button onclick="printFinancialReport()" class="px-4 py-2 rounded-xl bg-gold-gradient text-obsidian font-extrabold text-xs"><i class="fa-solid fa-print ml-1"></i> طباعة التقرير</button>
+              <button onclick="exportTransactionsCSV()" class="px-4 py-2 rounded-xl bg-charcoal border border-gold/50 text-gold font-bold text-xs"><i class="fa-solid fa-file-excel ml-1"></i> تصدير CSV</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-onyx border border-gray-800 rounded-2xl p-4"><div class="text-xs text-gray-400">إجمالي المبيعات</div><div class="text-xl font-extrabold text-gold mt-1">${fmtNum(totalSellYER)} ر.ي</div></div>
+            <div class="bg-onyx border border-gray-800 rounded-2xl p-4"><div class="text-xs text-gray-400">إجمالي المشتريات</div><div class="text-xl font-extrabold text-emerald-400 mt-1">${fmtNum(totalBuyYER)} ر.ي</div></div>
+            <div class="bg-onyx border border-gray-800 rounded-2xl p-4"><div class="text-xs text-gray-400">إجمالي العمولات</div><div class="text-xl font-extrabold text-sky-400 mt-1">${fmtNum(totalCommYER)} ر.ي</div></div>
+            <div class="bg-onyx border border-gold-subtle rounded-2xl p-4"><div class="text-xs text-gray-400">صافي الأرباح (P&L)</div><div class="text-xl font-extrabold text-gold-gradient mt-1">${fmtNum(totalProfitYER)} ر.ي</div></div>
+          </div>
+
+          <div class="bg-onyx border border-gray-800 rounded-2xl p-5 overflow-x-auto">
+            <h3 class="text-base font-extrabold text-white mb-4"><i class="fa-solid fa-book text-gold ml-2"></i>القيود المحاسبية (دفتر اليومية)</h3>
+            <table class="w-full text-sm text-right">
+              <thead class="bg-charcoal text-gold border-b border-gray-800">
+                <tr>
+                  <th class="p-3">رقم القيد</th>
+                  <th class="p-3">التاريخ</th>
+                  <th class="p-3">المرجع</th>
+                  <th class="p-3">مدين</th>
+                  <th class="p-3">دائن</th>
+                  <th class="p-3">المبلغ (ر.ي)</th>
+                  <th class="p-3">البيان</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800/70">
+                ${db.journalEntries.length ? db.journalEntries.slice(0, 50).map(j => `
+                  <tr>
+                    <td class="p-3 text-gold font-bold">${j.id}</td>
+                    <td class="p-3 text-xs text-gray-400">${fmtDate(j.timestamp)}</td>
+                    <td class="p-3 text-xs">${j.ref}</td>
+                    <td class="p-3 text-emerald-400 text-xs">${j.debitAccount}</td>
+                    <td class="p-3 text-amber-300 text-xs">${j.creditAccount}</td>
+                    <td class="p-3 font-bold">${fmtNum(j.amountYER)}</td>
+                    <td class="p-3 text-xs text-gray-300">${j.description}</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="7" class="p-5 text-center text-gray-400">لا توجد قيود محاسبية مسجلة بعد.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function printFinancialReport() {
+      const printArea = document.getElementById('print-area');
+      const totalYER = db.currencies.reduce((s, c) => s + (c.isBase ? c.balance : c.balance * c.buyRate), 0);
+      printArea.innerHTML = `
+        <div dir="rtl" class="p-6 text-black">
+          <h1 class="text-2xl font-black text-center">${db.settings.companyName} - التقرير المالي</h1>
+          <p class="text-center text-xs mb-6">تاريخ الطباعة: ${fmtDate(new Date().toISOString())}</p>
+          <h2 class="font-bold mb-2">أرصدة العملات في الصندوق:</h2>
+          <table class="w-full border border-collapse border-gray-400 text-sm mb-6">
+            <thead><tr class="bg-gray-100"><th class="border p-2">العملة</th><th class="border p-2">الرصيد</th><th class="border p-2">سعر الشراء</th></tr></thead>
+            <tbody>${db.currencies.map(c => `<tr><td class="border p-2">${c.name} (${c.code})</td><td class="border p-2">${fmtNum(c.balance)}</td><td class="border p-2">${fmtNum(c.buyRate)}</td></tr>`).join('')}</tbody>
+          </table>
+          <p class="font-bold">إجمالي السيولة التقديرية بالريال اليمني: ${fmtNum(totalYER, 0)} ر.ي</p>
+        </div>
+      `;
+      window.print();
+    }
+
+    /* =====================================================================
+       SECTION 11: USER MANAGEMENT (إدارة المستخدمين)
+       ===================================================================== */
+    function renderUsers(el) {
+      el.innerHTML = `
+        <div class="space-y-5 section-fade">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-extrabold text-white">إدارة حسابات الموظفين والمستخدمين</h2>
+            <button onclick="openAddUserModal()" class="px-4 py-2.5 rounded-xl bg-gold-gradient text-obsidian font-extrabold text-sm">
+              <i class="fa-solid fa-user-plus ml-1"></i> إضافة مستخدم
+            </button>
+          </div>
+          <div class="bg-onyx border border-gray-800 rounded-2xl overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-charcoal text-gold border-b border-gray-800">
+                <tr>
+                  <th class="p-3.5">اسم المستخدم</th>
+                  <th class="p-3.5">الاسم الكامل</th>
+                  <th class="p-3.5">الدور</th>
+                  <th class="p-3.5">الحالة</th>
+                  <th class="p-3.5">إجراء</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800/70">
+                ${db.users.map(u => `
+                  <tr>
+                    <td class="p-3.5 font-extrabold text-gold">${u.username}</td>
+                    <td class="p-3.5 text-white">${u.fullName}</td>
+                    <td class="p-3.5 text-xs font-bold">${ROLES[u.role] || u.role}</td>
+                    <td class="p-3.5">${u.active ? '<span class="text-emerald-400 font-bold text-xs">نشط</span>' : '<span class="text-red-400 font-bold text-xs">معطل</span>'}</td>
+                    <td class="p-3.5">
+                      ${u.id === 'u1' ? '<span class="text-xs text-gray-500">حساب أساسي</span>' : `
+                        <button onclick="toggleUserActive('${u.id}')" class="px-3 py-1 rounded-lg bg-charcoal border border-gray-700 hover:border-gold text-xs font-bold">
+                          ${u.active ? 'تعطيل' : 'تفعيل'}
+                        </button>
+                      `}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddUserModal() {
+      openModal('إضافة مستخدم جديد', `
+        <form id="add-user-form" class="space-y-4">
+          <div><label class="block text-xs font-bold text-gray-300 mb-1">اسم المستخدم</label><input id="nu-user" required class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+          <div><label class="block text-xs font-bold text-gray-300 mb-1">الاسم الكامل</label><input id="nu-full" required class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+          <div><label class="block text-xs font-bold text-gray-300 mb-1">كلمة المرور</label><input id="nu-pass" type="password" required minlength="6" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+          <div>
+            <label class="block text-xs font-bold text-gray-300 mb-1">الصلاحية / الدور</label>
+            <select id="nu-role" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none">
+              <option value="teller">موظف الصرافة</option>
+              <option value="data_entry">موظف إدخال البيانات</option>
+              <option value="admin">مدير النظام</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-gradient text-obsidian font-extrabold">إنشاء الحساب</button>
+        </form>
+      `);
+      document.getElementById('add-user-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('nu-user').value.trim();
+        if (db.users.some(u => u.username === username)) { showToast('اسم المستخدم موجود مسبقاً', 'error'); return; }
+        const hash = await sha256Hex(document.getElementById('nu-pass').value);
+        db.users.push({
+          id: 'u_' + Date.now(),
+          username,
+          fullName: document.getElementById('nu-full').value.trim(),
+          role: document.getElementById('nu-role').value,
+          passwordHash: hash,
+          active: true,
+          createdAt: new Date().toISOString()
+        });
+        logAudit('إضافة مستخدم', username);
+        saveDB();
+        closeModal();
+        showToast('تم إنشاء المستخدم بنجاح', 'success');
+        navigateTo('users');
+      });
+    }
+
+    function toggleUserActive(id) {
+      const u = db.users.find(x => x.id === id);
+      if (!u) return;
+      u.active = !u.active;
+      logAudit('تعديل حالة مستخدم', `${u.username}: ${u.active ? 'مفعل' : 'معطل'}`);
+      saveDB();
+      navigateTo('users');
+    }
+
+    /* =====================================================================
+       SECTION 12: PERMISSIONS MATRIX (الصلاحيات)
+       ===================================================================== */
+    function renderPermissions(el) {
+      const permKeys = Object.keys(PERM_LABELS);
+      el.innerHTML = `
+        <div class="space-y-4 section-fade">
+          <p class="text-sm text-gray-400">يمتلك مدير النظام جميع الصلاحيات تلقائياً. يمكنك التحكم في صلاحيات الأدوار الأخرى أدناه:</p>
+          <div class="bg-onyx border border-gray-800 rounded-2xl overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-charcoal text-gold border-b border-gray-800">
+                <tr>
+                  <th class="p-3.5">الصلاحية</th>
+                  <th class="p-3.5 text-center">مدير النظام</th>
+                  <th class="p-3.5 text-center">موظف الصرافة</th>
+                  <th class="p-3.5 text-center">موظف إدخال البيانات</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800/70">
+                ${permKeys.map(k => `
+                  <tr>
+                    <td class="p-3.5 font-bold text-white">${PERM_LABELS[k]}</td>
+                    <td class="p-3.5 text-center"><i class="fa-solid fa-check text-gold"></i></td>
+                    <td class="p-3.5 text-center">
+                      <input type="checkbox" ${db.permissions.teller[k] ? 'checked' : ''} onchange="togglePerm('teller','${k}',this.checked)" class="w-4 h-4 accent-amber-500 cursor-pointer" />
+                    </td>
+                    <td class="p-3.5 text-center">
+                      <input type="checkbox" ${db.permissions.data_entry[k] ? 'checked' : ''} onchange="togglePerm('data_entry','${k}',this.checked)" class="w-4 h-4 accent-amber-500 cursor-pointer" />
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePerm(role, key, val) {
+      db.permissions[role][key] = val;
+      logAudit('تعديل صلاحية', `${ROLES[role]} - ${PERM_LABELS[key]} = ${val}`);
+      saveDB();
+      showToast('تم حفظ الصلاحية', 'success');
+    }
+
+    /* =====================================================================
+       SECTION 13: BACKUP & RESTORE (النسخ الاحتياطي والاستعادة)
+       ===================================================================== */
+    function renderBackup(el) {
+      el.innerHTML = `
+        <div class="space-y-6 section-fade">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-onyx border border-gold-subtle rounded-2xl p-6 space-y-4">
+              <h3 class="text-base font-extrabold text-white"><i class="fa-solid fa-download text-gold ml-2"></i>تصدير نسخة احتياطية (JSON)</h3>
+              <p class="text-xs text-gray-400">يقوم بتحميل كامل قاعدة البيانات (العملات، الأسعار، العمليات، العملاء، المستخدمين، القيود المحاسبية).</p>
+              <button onclick="downloadBackupJSON()" class="w-full py-3 rounded-xl bg-gold-gradient text-obsidian font-extrabold text-sm">تنزيل النسخة الاحتياطية الآن</button>
+            </div>
+            <div class="bg-onyx border border-gray-800 rounded-2xl p-6 space-y-4">
+              <h3 class="text-base font-extrabold text-white"><i class="fa-solid fa-upload text-emerald-400 ml-2"></i>استعادة من نسخة احتياطية</h3>
+              <p class="text-xs text-gray-400">اختر ملف JSON تم تصديره مسبقاً لاستعادة جميع البيانات بأمان.</p>
+              <input id="restore-file-input" type="file" accept=".json" class="w-full text-xs text-gray-300 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-charcoal file:text-gold file:font-bold" />
+              <button onclick="restoreFromJSON()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm">استعادة البيانات</button>
+            </div>
+          </div>
+
+          <div class="bg-onyx border border-gray-800 rounded-2xl p-5 overflow-x-auto">
+            <h3 class="text-base font-extrabold text-white mb-4"><i class="fa-solid fa-clipboard-list text-gold ml-2"></i>سجل التدقيق والأمان (Audit Log)</h3>
+            <table class="w-full text-xs text-right">
+              <thead class="bg-charcoal text-gold border-b border-gray-800">
+                <tr><th class="p-3">التاريخ</th><th class="p-3">المستخدم</th><th class="p-3">الإجراء</th><th class="p-3">التفاصيل</th></tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800/70">
+                ${db.auditLog.slice(0, 40).map(a => `
+                  <tr>
+                    <td class="p-3 text-gray-400">${fmtDate(a.timestamp)}</td>
+                    <td class="p-3 text-gold font-bold">${a.user}</td>
+                    <td class="p-3 text-white font-semibold">${a.action}</td>
+                    <td class="p-3 text-gray-300">${a.details}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadBackupJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `نسخة_احتياطية_الأهدل_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      logAudit('نسخ احتياطي', 'تم تصدير نسخة احتياطية JSON');
+      showToast('تم تنزيل النسخة الاحتياطية بنجاح', 'success');
+    }
+
+    function restoreFromJSON() {
+      const file = document.getElementById('restore-file-input').files[0];
+      if (!file) { showToast('يرجى اختيار ملف JSON أولاً', 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.currencies || !parsed.users || !parsed.settings) throw new Error('Invalid structure');
+          db = parsed;
+          saveDB();
+          showToast('تمت استعادة البيانات بنجاح! جاري التحديث...', 'success');
+          setTimeout(() => location.reload(), 1200);
+        } catch {
+          showToast('ملف النسخة الاحتياطية غير صالح أو تالف', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =====================================================================
+       SECTION 14: SETTINGS (الإعدادات وتغيير بيانات المدير)
+       ===================================================================== */
+    function renderSettings(el) {
+      el.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 section-fade">
+          <!-- General Settings -->
+          <div class="bg-onyx border border-gold-subtle rounded-2xl p-6">
+            <h3 class="text-base font-extrabold text-white mb-4"><i class="fa-solid fa-building text-gold ml-2"></i>بيانات المنشأة والإشعارات</h3>
+            <form id="general-settings-form" class="space-y-4">
+              <div><label class="block text-xs font-bold text-gray-300 mb-1">اسم نظام الصرافة</label><input id="set-name" value="${db.settings.companyName}" required class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+              <div><label class="block text-xs font-bold text-gray-300 mb-1">رقم الهاتف</label><input id="set-phone" value="${db.settings.phone}" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+              <div><label class="block text-xs font-bold text-gray-300 mb-1">العنوان</label><input id="set-addr" value="${db.settings.address}" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+              <div class="space-y-2 pt-2">
+                <label class="flex items-center gap-2 text-sm text-gray-300"><input id="set-wa" type="checkbox" ${db.settings.whatsappEnabled ? 'checked' : ''} class="accent-amber-500 w-4 h-4"/> تفعيل تنبيهات واتساب الرسمية (جاهز للربط)</label>
+                <label class="flex items-center gap-2 text-sm text-gray-300"><input id="set-sms" type="checkbox" ${db.settings.smsEnabled ? 'checked' : ''} class="accent-amber-500 w-4 h-4"/> تفعيل تنبيهات الرسائل النصية SMS</label>
+                <label class="flex items-center gap-2 text-sm text-gray-300"><input id="set-low" type="checkbox" ${db.settings.lowBalanceAlertEnabled ? 'checked' : ''} class="accent-amber-500 w-4 h-4"/> تفعيل تنبيهات انخفاض الأرصدة</label>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-gradient text-obsidian font-extrabold text-sm">حفظ الإعدادات العامة</button>
+            </form>
+          </div>
+
+          <!-- Change Credentials (Admin Only) -->
+          <div class="bg-onyx border border-gray-800 rounded-2xl p-6">
+            <h3 class="text-base font-extrabold text-white mb-4"><i class="fa-solid fa-lock text-gold ml-2"></i>تغيير اسم المستخدم وكلمة المرور</h3>
+            <p class="text-xs text-gray-400 mb-4">يشترط إدخال كلمة المرور الحالية للتحقق قبل اعتماد أي تغيير أمني.</p>
+            <form id="change-cred-form" class="space-y-4">
+              <div><label class="block text-xs font-bold text-gray-300 mb-1">كلمة المرور الحالية</label><input id="cc-old" type="password" required class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+              <div><label class="block text-xs font-bold text-gray-300 mb-1">اسم المستخدم الجديد</label><input id="cc-user" value="${currentUser.username}" required class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+              <div><label class="block text-xs font-bold text-gray-300 mb-1">كلمة المرور الجديدة</label><input id="cc-new" type="password" required minlength="6" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-charcoal border border-gold text-gold hover:bg-gold hover:text-obsidian font-extrabold text-sm transition">تحديث بيانات الدخول</button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('general-settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        db.settings.companyName = document.getElementById('set-name').value.trim();
+        db.settings.phone = document.getElementById('set-phone').value.trim();
+        db.settings.address = document.getElementById('set-addr').value.trim();
+        db.settings.whatsappEnabled = document.getElementById('set-wa').checked;
+        db.settings.smsEnabled = document.getElementById('set-sms').checked;
+        db.settings.lowBalanceAlertEnabled = document.getElementById('set-low').checked;
+        document.getElementById('sidebar-company-name').textContent = db.settings.companyName;
+        logAudit('تحديث إعدادات', 'تم تحديث الإعدادات العامة للمنشأة');
+        saveDB();
+        updateAlertsBadge();
+        showToast('تم حفظ الإعدادات بنجاح', 'success');
+      });
+
+      document.getElementById('change-cred-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const oldPass = document.getElementById('cc-old').value;
+        const newUser = document.getElementById('cc-user').value.trim();
+        const newPass = document.getElementById('cc-new').value;
+
+        const oldHash = await sha256Hex(oldPass);
+        const u = db.users.find(x => x.id === currentUser.id);
+        if (oldHash !== u.passwordHash) {
+          showToast('كلمة المرور الحالية غير صحيحة!', 'error');
+          return;
+        }
+        u.username = newUser;
+        u.passwordHash = await sha256Hex(newPass);
+        currentUser = u;
+        logAudit('تغيير بيانات دخول', `تحديث اسم المستخدم وكلمة المرور للحساب: ${newUser}`);
+        saveDB();
+        document.getElementById('change-cred-form').reset();
+        showToast('تم تحديث بيانات الدخول الآمنة بنجاح', 'success');
+      });
+    }
+
+    /* =====================================================================
+       BOOT SEQUENCE
+       ===================================================================== */
+    function tickClock() {
+      const el = document.getElementById('header-datetime');
+      if (el) {
+        const now = new Date();
+        el.textContent = now.toLocaleDateString('ar-YE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) +
+                         ' - ' + now.toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+    }
+
+    window.addEventListener('load', async () => {
+      await loadDB();
+      updateLockoutUI();
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      const sess = sessionStorage.getItem(SESSION_KEY);
+      if (sess) {
+        try {
+          const { userId } = JSON.parse(sess);
+          const u = db.users.find(x => x.id === userId && x.active);
+          if (u) { currentUser = u; enterApp(); }
+        } catch {}
+      }
+    });
+  </script>
+</body>
+</html>
