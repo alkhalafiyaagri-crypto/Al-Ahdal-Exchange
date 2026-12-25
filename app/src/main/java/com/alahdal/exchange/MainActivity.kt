@@ -45,9 +45,9 @@ class MainActivity : Activity() {
             javaScriptCanOpenWindowsAutomatically = false
             setSupportMultipleWindows(false)
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            // Present the finance system in its desktop layout inside the phone WebView.
+            // Respect the responsive device-width viewport; desktop styling activates on wide screens.
             useWideViewPort = true
-            loadWithOverviewMode = true
+            loadWithOverviewMode = false
             setSupportZoom(true)
             builtInZoomControls = true
             displayZoomControls = false
