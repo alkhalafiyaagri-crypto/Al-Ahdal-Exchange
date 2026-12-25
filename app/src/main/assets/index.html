@@ -353,7 +353,6 @@
         nextJournalNum: 5001,
         users: [
           { id: 'u1', username: 'الاهدل', fullName: 'مدير النظام (الأهدل)', role: 'admin', passwordHash: adminHash, active: true, createdAt: now },
-          { id: 'u2', username: 'صراف1', fullName: 'أحمد علي - صراف', role: 'teller', passwordHash: tellerHash, active: true, createdAt: now }
         ],
         permissions: {
           admin: Object.keys(PERM_LABELS).reduce((acc, k) => { acc[k] = true; return acc; }, {}),
@@ -400,6 +399,12 @@
       if (raw) {
         try {
           db = JSON.parse(raw);
+          // Remove only the explicitly requested legacy teller account; keep all financial history intact.
+          if (Array.isArray(db.users)) {
+            const beforeCount = db.users.length;
+            db.users = db.users.filter(user => user.fullName !== 'أحمد علي - صراف');
+            if (db.users.length !== beforeCount) saveDB();
+          }
           return;
         } catch (e) {
           console.error('Corrupted DB, resetting...', e);
