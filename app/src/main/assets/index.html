@@ -2018,9 +2018,9 @@
       if (savedCloudConfig.url && savedCloudConfig.anonKey) cloudStatus.textContent = 'الحالة: بيانات الربط محفوظة على هذا الجهاز — لم يتم تفعيل مزامنة البيانات بعد.';
       document.getElementById('cloud-config-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const url = document.getElementById('cloud-project-url').value.trim().replace(/\\/$/, '');
+        const url = document.getElementById('cloud-project-url').value.trim().replace(/\/$/, '');
         const anonKey = document.getElementById('cloud-anon-key').value.trim();
-        if (!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(url) || !anonKey) {
+        if (!(url.startsWith('https://') && /^[a-z0-9-]+\\.supabase\\.co$/i.test(url.slice(8))) || !anonKey) {
           showToast('أدخل رابط Supabase الصحيح والمفتاح العام', 'error'); return;
         }
         localStorage.setItem(cloudConfigKey, JSON.stringify({ url, anonKey, savedAt: new Date().toISOString() }));
@@ -2028,7 +2028,7 @@
         showToast('تم حفظ بيانات الربط على هذا الجهاز', 'success');
       });
       document.getElementById('cloud-test-btn').addEventListener('click', async () => {
-        const url = document.getElementById('cloud-project-url').value.trim().replace(/\\/$/, '');
+        const url = document.getElementById('cloud-project-url').value.trim().replace(/\/$/, '');
         const anonKey = document.getElementById('cloud-anon-key').value.trim();
         if (!url || !anonKey) { showToast('أدخل رابط المشروع والمفتاح أولاً', 'error'); return; }
         cloudStatus.textContent = 'جارٍ اختبار الوصول إلى خادم Supabase...';
