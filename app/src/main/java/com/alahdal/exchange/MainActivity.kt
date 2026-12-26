@@ -46,7 +46,7 @@ class MainActivity : Activity() {
             setSupportMultipleWindows(false)
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             // Respect the responsive device-width viewport; desktop styling activates on wide screens.
-            useWideViewPort = true
+            useWideViewPort = false
             loadWithOverviewMode = false
             setSupportZoom(true)
             builtInZoomControls = true
