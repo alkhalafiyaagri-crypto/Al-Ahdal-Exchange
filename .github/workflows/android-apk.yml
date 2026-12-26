@@ -2,7 +2,7 @@ name: Build Al-Ahdal Exchange APK
 
 on:
   push:
-    branches: [ android-apk-webview ]
+    branches: [ android-apk-webview, cloud-ready-offline-first ]
   workflow_dispatch:
 
 permissions:
