@@ -2171,7 +2171,7 @@
         e.preventDefault();
         db.settings.companyName = document.getElementById('set-name').value.trim();
         db.settings.phone = document.getElementById('set-phone').value.trim();
-        const customerWa = document.getElementById('set-cs-wa').value.replace(/\\D/g, '');
+        const customerWa = document.getElementById('set-cs-wa').value.replace(/\D/g, '');
         if (customerWa.length < 10 || customerWa.length > 15) { showToast('رقم واتساب خدمة العملاء غير صحيح', 'error'); return; }
         db.settings.customerServiceWhatsapp = customerWa;
         const waLink = document.querySelector('a[aria-label="واتساب خدمة العملاء"]');
