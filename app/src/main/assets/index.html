@@ -2020,7 +2020,7 @@
         e.preventDefault();
         const url = document.getElementById('cloud-project-url').value.trim().replace(/\/$/, '');
         const anonKey = document.getElementById('cloud-anon-key').value.trim();
-        if (!(url.startsWith('https://') && /^[a-z0-9-]+\\.supabase\\.co$/i.test(url.slice(8))) || !anonKey) {
+        if (!(url.startsWith('https://') && url.slice(8).endsWith('.supabase.co') && !url.slice(8).includes('/')) || !anonKey) {
           showToast('أدخل رابط Supabase الصحيح والمفتاح العام', 'error'); return;
         }
         localStorage.setItem(cloudConfigKey, JSON.stringify({ url, anonKey, savedAt: new Date().toISOString() }));
