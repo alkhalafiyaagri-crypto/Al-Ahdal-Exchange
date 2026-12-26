@@ -29,8 +29,8 @@ jobs:
           import re
           from pathlib import Path
           html = Path('app/src/main/assets/index.html').read_text(encoding='utf-8')
-          scripts = re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>', html, flags=re.I | re.S)
-          Path('/tmp/embedded-app.js').write_text('\\n;\\n'.join(scripts), encoding='utf-8')
+          scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, flags=re.I | re.S)
+          Path('/tmp/embedded-app.js').write_text('\n;\n'.join(scripts), encoding='utf-8')
           PY
           node --check /tmp/embedded-app.js
       - name: Build debug APK
