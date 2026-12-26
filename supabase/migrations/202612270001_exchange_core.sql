@@ -121,15 +121,75 @@ create policy remittances_read_involved_branches on public.remittances
   using (source_branch_id = public.current_user_branch()
       or destination_branch_id = public.current_user_branch());
 
+-- Clients cannot insert records directly as confirmed. Submission must pass through
+-- this authenticated, idempotent RPC so the central server owns confirmation.
 drop policy if exists remittances_insert_source_branch on public.remittances;
-create policy remittances_insert_source_branch on public.remittances
-  for insert to authenticated
-  with check (
-    source_branch_id = public.current_user_branch()
-    and created_by = auth.uid()
-    and status = 'server_confirmed'
-    and paid_at is null
-  );
+
+create or replace function public.submit_remittance(
+  p_client_operation_id uuid,
+  p_destination_branch_id uuid,
+  p_sender_name text,
+  p_sender_phone text,
+  p_beneficiary_name text,
+  p_beneficiary_phone text,
+  p_amount numeric,
+  p_currency text,
+  p_fee numeric default 0,
+  p_notes text default null
+)
+returns public.remittances
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_branch uuid;
+  v_row public.remittances%rowtype;
+begin
+  if auth.uid() is null then
+    raise exception 'authentication_required' using errcode = '28000';
+  end if;
+  v_branch := public.current_user_branch();
+  if v_branch is null or public.current_user_role() not in ('admin','operator') then
+    raise exception 'not_authorized' using errcode = '42501';
+  end if;
+  if p_amount is null or p_amount <= 0 or p_fee is null or p_fee < 0 then
+    raise exception 'invalid_amount_or_fee' using errcode = '22023';
+  end if;
+  if p_sender_name is null or btrim(p_sender_name) = ''
+     or p_beneficiary_name is null or btrim(p_beneficiary_name) = '' then
+    raise exception 'sender_and_beneficiary_required' using errcode = '22023';
+  end if;
+  if not exists (
+    select 1 from public.exchange_branches
+    where id = p_destination_branch_id and active = true
+  ) then
+    raise exception 'destination_branch_unavailable' using errcode = '22023';
+  end if;
+
+  insert into public.remittances (
+    client_operation_id, source_branch_id, destination_branch_id, created_by,
+    sender_name, sender_phone, beneficiary_name, beneficiary_phone,
+    amount, currency, fee, notes, status, confirmed_at
+  ) values (
+    p_client_operation_id, v_branch, p_destination_branch_id, auth.uid(),
+    btrim(p_sender_name), p_sender_phone, btrim(p_beneficiary_name), p_beneficiary_phone,
+    p_amount, upper(p_currency), p_fee, p_notes, 'server_confirmed', now()
+  )
+  on conflict (source_branch_id, client_operation_id)
+  do update set client_operation_id = excluded.client_operation_id
+  returning * into v_row;
+
+  insert into public.remittance_sync_events
+    (remittance_id, branch_id, client_operation_id, event_type)
+  values (v_row.id, v_branch, v_row.client_operation_id, 'confirmed');
+
+  return v_row;
+end;
+$$;
+
+revoke all on function public.submit_remittance(uuid,uuid,text,text,text,text,numeric,text,numeric,text) from public;
+grant execute on function public.submit_remittance(uuid,uuid,text,text,text,text,numeric,text,numeric,text) to authenticated;
 
 drop policy if exists payouts_read_involved_branch on public.remittance_payouts;
 create policy payouts_read_involved_branch on public.remittance_payouts
