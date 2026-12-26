@@ -1978,6 +1978,23 @@
             </form>
           </div>
 
+          <!-- Cloud connection settings: credentials can be entered later by the owner -->
+          <div class="bg-onyx border border-gold-subtle rounded-2xl p-6 lg:col-span-2">
+            <h3 class="text-base font-extrabold text-white mb-2"><i class="fa-solid fa-cloud text-gold ml-2"></i>إعداد الربط السحابي (جاهز للربط لاحقاً)</h3>
+            <p class="text-xs text-gray-400 mb-4">يستمر التخزين الداخلي والعمل دون إنترنت. أدخل بيانات مشروع Supabase لاحقاً لاختبار الاتصال. حفظ المفتاح العام هنا لا يفعّل المزامنة المالية تلقائياً.</p>
+            <form id="cloud-config-form" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-bold text-gray-300 mb-1">رابط مشروع Supabase</label><input id="cloud-project-url" type="url" dir="ltr" placeholder="https://YOUR-PROJECT.supabase.co" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+              <div><label class="block text-xs font-bold text-gray-300 mb-1">مفتاح anon / publishable العام</label><input id="cloud-anon-key" type="password" dir="ltr" autocomplete="off" placeholder="أدخل المفتاح العام عند جاهزية الربط" class="w-full bg-charcoal border border-gray-700 rounded-xl p-2.5 text-white outline-none focus:border-gold"/></div>
+              <div class="lg:col-span-2 flex flex-wrap gap-2">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold-gradient text-obsidian font-extrabold text-sm">حفظ بيانات الربط على هذا الجهاز</button>
+                <button type="button" id="cloud-test-btn" class="px-5 py-2.5 rounded-xl bg-charcoal border border-gold text-gold font-bold text-sm">اختبار الاتصال</button>
+                <button type="button" id="cloud-clear-btn" class="px-5 py-2.5 rounded-xl bg-charcoal border border-gray-700 text-gray-300 font-bold text-sm">مسح بيانات الربط</button>
+              </div>
+              <p id="cloud-connection-status" class="lg:col-span-2 text-xs text-gray-400" aria-live="polite">الحالة: غير مربوط — التخزين الداخلي يعمل كالمعتاد.</p>
+            </form>
+            <p class="text-[11px] text-amber-300 mt-3">تنبيه أمني: استخدم anon / publishable key فقط. لا تضع service_role أو أي مفتاح سري داخل التطبيق. لا تتم مزامنة بيانات مالية قبل تجهيز تسجيل دخول سحابي وسياسات RLS واختبارها.</p>
+          </div>
+
           <!-- Change Credentials (Admin Only) -->
           <div class="bg-onyx border border-gray-800 rounded-2xl p-6">
             <h3 class="text-base font-extrabold text-white mb-4"><i class="fa-solid fa-lock text-gold ml-2"></i>تغيير اسم المستخدم وكلمة المرور</h3>
@@ -1991,6 +2008,47 @@
           </div>
         </div>
       `;
+
+      const cloudConfigKey = 'alahdal_cloud_connection_v1';
+      let savedCloudConfig = {};
+      try { savedCloudConfig = JSON.parse(localStorage.getItem(cloudConfigKey) || '{}'); } catch {}
+      document.getElementById('cloud-project-url').value = savedCloudConfig.url || '';
+      document.getElementById('cloud-anon-key').value = savedCloudConfig.anonKey || '';
+      const cloudStatus = document.getElementById('cloud-connection-status');
+      if (savedCloudConfig.url && savedCloudConfig.anonKey) cloudStatus.textContent = 'الحالة: بيانات الربط محفوظة على هذا الجهاز — لم يتم تفعيل مزامنة البيانات بعد.';
+      document.getElementById('cloud-config-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('cloud-project-url').value.trim().replace(/\\/$/, '');
+        const anonKey = document.getElementById('cloud-anon-key').value.trim();
+        if (!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(url) || !anonKey) {
+          showToast('أدخل رابط Supabase الصحيح والمفتاح العام', 'error'); return;
+        }
+        localStorage.setItem(cloudConfigKey, JSON.stringify({ url, anonKey, savedAt: new Date().toISOString() }));
+        cloudStatus.textContent = 'الحالة: تم حفظ بيانات الربط محلياً. لم يتم تفعيل مزامنة العمليات.';
+        showToast('تم حفظ بيانات الربط على هذا الجهاز', 'success');
+      });
+      document.getElementById('cloud-test-btn').addEventListener('click', async () => {
+        const url = document.getElementById('cloud-project-url').value.trim().replace(/\\/$/, '');
+        const anonKey = document.getElementById('cloud-anon-key').value.trim();
+        if (!url || !anonKey) { showToast('أدخل رابط المشروع والمفتاح أولاً', 'error'); return; }
+        cloudStatus.textContent = 'جارٍ اختبار الوصول إلى خادم Supabase...';
+        try {
+          const response = await fetch(url + '/auth/v1/health', { headers: { apikey: anonKey } });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          cloudStatus.textContent = 'الحالة: الخادم متاح والمفتاح مقبول للوصول الأساسي. لم يتم اختبار صلاحيات قاعدة البيانات أو المزامنة.';
+          showToast('نجح اختبار الوصول إلى خادم Supabase', 'success');
+        } catch (err) {
+          cloudStatus.textContent = 'تعذر الاتصال: تحقق من الرابط والمفتاح والإنترنت. ' + (err.message || '');
+          showToast('فشل اختبار الاتصال', 'error');
+        }
+      });
+      document.getElementById('cloud-clear-btn').addEventListener('click', () => {
+        localStorage.removeItem(cloudConfigKey);
+        document.getElementById('cloud-project-url').value = '';
+        document.getElementById('cloud-anon-key').value = '';
+        cloudStatus.textContent = 'الحالة: غير مربوط — التخزين الداخلي يعمل كالمعتاد.';
+        showToast('تم مسح بيانات الربط من هذا الجهاز', 'success');
+      });
 
       document.getElementById('general-settings-form').addEventListener('submit', (e) => {
         e.preventDefault();
